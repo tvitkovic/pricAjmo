@@ -143,6 +143,12 @@
   .picto:hover .dl{display:grid}
   .picto .dl:hover{color:var(--accent-d);border-color:var(--accent)}
   .picto .dl svg{width:13px;height:13px}
+  .picto .ucount{position:absolute;top:4px;left:4px;font-size:10px;font-weight:700;line-height:1;padding:3px 5px;border-radius:20px;background:var(--accent);color:#fff;pointer-events:none}
+  .lib-sechd.used{display:flex;align-items:center;gap:6px}
+  .lib-sechd.used::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
+  .lib-sechd .hint{font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0}
+  .lib-toggle{display:block;margin:-2px 0 12px;border:none;background:none;color:var(--accent-d);font-size:12px;font-weight:600;cursor:pointer;padding:2px 0}
+  .lib-related{font-size:11.5px;color:var(--muted);margin:-2px 0 8px;line-height:1.35}
 
   .hint{font-size:12px;color:var(--muted);line-height:1.5;background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;padding:11px 12px}
   .hint b{color:var(--ink)}
@@ -1142,7 +1148,8 @@ function loadStore(){
       if(d.fitz) fitz=Object.assign(JSON.parse(JSON.stringify(FITZ_DEFAULT)), d.fitz); }
   }catch(e){ console.warn("Učitavanje nije uspjelo", e); }
 }
-function persist(){
+let storeVer=0;
+function persist(){ storeVer++;
   try{ localStorage.setItem(LS_KEY, JSON.stringify({boards:store.boards, order:store.order, fitz:fitz, userTemplates:store.userTemplates, folders:store.folders})); return true; }
   catch(e){ toast("Spremanje nije uspjelo — moguće je da je prostor preglednika pun.","err"); return false; }
 }
@@ -1156,7 +1163,7 @@ function saveBoard(silent){
   board.modified=Date.now();
   store.boards[board.id]=JSON.parse(JSON.stringify(board));
   if(store.order.indexOf(board.id)<0) store.order.unshift(board.id);
-  if(persist()){ dirty=false; updateSaveState(); if(!silent) toast("Ploča spremljena","ok"); renderBoardList(); }
+  if(persist()){ dirty=false; updateSaveState(); if(!silent) toast("Ploča spremljena","ok"); renderBoardList(); refreshLibUsed(); }
 }
 /* Spremi kao NOVU ploču: trenutni sadržaj ide u novu ploču, a izvorna
    (zadnje spremljena verzija) ostaje netaknuta. */
@@ -1606,14 +1613,18 @@ function pictoCard(opts){
   const div=document.createElement("div");
   div.className="picto"; div.draggable=true; div.title=opts.label;
   const isArasaac = !!opts.id;
+  const used = opts.used || null;   // {label, cat, imgType, imgData, boards}
   const bg = opts.cat&&fitz[opts.cat] ? fitz[opts.cat].color : "#fff";
-  const im = isArasaac ? '<img src="'+ARASAAC_IMG(opts.id)+'" loading="lazy" draggable="false" alt="'+esc(opts.label)+'">' : opts.svg;
+  const im = used ? (used.imgType==="svg" ? used.imgData : '<img src="'+esc(used.imgData)+'" loading="lazy" draggable="false" alt="'+esc(opts.label)+'">')
+           : isArasaac ? '<img src="'+ARASAAC_IMG(opts.id)+'" loading="lazy" draggable="false" alt="'+esc(opts.label)+'">' : opts.svg;
   div.innerHTML='<div class="pim" style="--cat:'+bg+'">'+im+'</div><div class="plab">'+esc(opts.label)+'</div>'+
+    (used&&used.boards>1?'<span class="ucount" title="Korišteno na '+used.boards+' ploča">'+used.boards+'×</span>':'')+
     '<button class="dl" title="Preuzmi piktogram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v10M8 11l4 4 4-4M5 18h14" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
   // drag data
   div.addEventListener("dragstart",function(e){
     let data;
-    if(isArasaac) data={ label:opts.label, cat:null, imgType:"url", imgData:ARASAAC_IMG(opts.id) };
+    if(used) data={ label:used.label, cat:used.cat, imgType:used.imgType, imgData:used.imgData };
+    else if(isArasaac) data={ label:opts.label, cat:null, imgType:"url", imgData:ARASAAC_IMG(opts.id) };
     else data={ label:opts.label, cat:opts.cat, imgType:"svg", imgData:opts.svg };
     e.dataTransfer.setData("text/picto", JSON.stringify(data));
     e.dataTransfer.effectAllowed="copy";
@@ -1621,13 +1632,16 @@ function pictoCard(opts){
   // click = place into target cell
   div.addEventListener("click",function(e){
     if(e.target.closest(".dl")) return;
-    if(isArasaac){ addArasaacToBoard(opts); }
+    if(used){ placeFromLibrary({ label:used.label, cat:used.cat, imgType:used.imgType, imgData:used.imgData }); }
+    else if(isArasaac){ addArasaacToBoard(opts); }
     else { placeFromLibrary(pictoFromBuiltin(opts)); }
   });
   // download single pictogram
   $(".dl",div).addEventListener("click",function(e){
     e.stopPropagation();
-    if(isArasaac) downloadArasaacPNG(opts.id, opts.label);
+    if(used){ if(used.imgType==="svg") downloadSVGFile(used.imgData, used.label);
+      else fetch(used.imgData).then(function(r){return r.blob();}).then(function(b){ const ext=(b.type.split("/")[1]||"png").replace("jpeg","jpg").replace("svg+xml","svg"); downloadBlob(b,(used.label||"piktogram").replace(/[^\w\u00C0-\u024f\-]+/g,"_")+"."+ext); toast("Piktogram spremljen","ok"); }).catch(function(){ toast("Preuzimanje nije uspjelo","err"); }); }
+    else if(isArasaac) downloadArasaacPNG(opts.id, opts.label);
     else downloadSVGFile(opts.svg, opts.label);
   });
   return div;
@@ -1647,6 +1661,8 @@ function renderBuiltin(){
   const grid=document.createElement("div"); grid.className="picto-grid";
   list.forEach(function(b){ grid.appendChild(pictoCard(b)); });
   box.innerHTML="";
+  const usedList = libCat==="all" ? usedPictos() : usedPictos().filter(function(u){ return u.cat===libCat; });
+  addUsedSection(box, usedList, libCat==="all"?12:8, "");
   const hd=document.createElement("div"); hd.className="lib-sechd";
   hd.textContent=(libCat==="all"?"Ugrađeni piktogrami":chipName(libCat))+" ("+list.length+")";
   box.appendChild(hd); box.appendChild(grid);
@@ -1671,6 +1687,156 @@ function searchBuiltins(q){
   }); }
   return { words:starts.concat(contains), cats:cats };
 }
+
+/* ---------- Slične riječi: oblici i sinonimi (hrvatski) ----------
+   Svaka grupa = riječi koje se traže zajedno. Prva riječ je osnovni oblik;
+   prve riječi grupe šalju se i u ARASAAC pretragu. */
+const SYN_RAW = [
+  "gledati|vidjeti|promatrati|pogledati|gledam|gleda|gledaj|gledamo|vidim|vidi|vidiš|vidimo|pogledaj|oči",
+  "slušati|čuti|slušam|sluša|slušaj|čujem|čuje|uho|uši",
+  "govoriti|reći|pričati|razgovarati|govorim|govori|kažem|reci|pričam|priča",
+  "pitati|pitam|pitanje|pitaj",
+  "jesti|ručati|papati|jedem|jede|jedi|jedemo|hrana|ručak|doručak|večera|užina|gladan|gladna",
+  "piti|popiti|pijem|pije|pij|pijemo|voda|sok|mlijeko|žedan|žedna",
+  "spavati|odmarati|drijemati|spavam|spava|spavaj|krevet|umoran|umorna|laku noć|odmor",
+  "ići|hodati|šetati|otići|krenuti|idem|ide|idemo|idi|hodam|šetnja|šetam",
+  "doći|dolaziti|dođi|dolazim|dođem|dođe",
+  "trčati|juriti|trčim|trči|brzo|brz",
+  "stati|zaustaviti|stani|stop|stojim|stoj|čekati",
+  "čekati|čekam|čeka|čekaj|pričekaj|polako",
+  "sjediti|sjesti|sjedim|sjedi|sjedni|stolica",
+  "htjeti|željeti|trebati|hoću|želim|trebam|hoćeš|želiš|molim",
+  "pomoći|pomagati|pomozi|pomozi mi|pomoć|pomažem",
+  "voljeti|sviđati|volim|voli|volim te|sviđa|zagrljaj|grliti|maziti",
+  "igrati|igrati se|igram|igra|igraj|igrajmo|igračka|lopta|zabava",
+  "dati|uzeti|dobiti|daj|dajem|uzmi|uzimam|imati|imam",
+  "otvoriti|otvarati|otvori|otvaram|otvoreno|vrata",
+  "zatvoriti|zatvarati|zatvori|zatvaram|zatvoreno",
+  "raditi|napraviti|praviti|radim|radi|napravi|posao",
+  "čitati|pročitati|čitam|čita|čitaj|knjiga|slikovnica|priča",
+  "pisati|crtati|bojati|pišem|piši|crtam|crtaj|olovka|bojice",
+  "prati|oprati|umivati|kupati|perem|pere|operi|kupanje|sapun|čisto|tuš",
+  "pjevati|plesati|pjevam|pjevaj|pjesma|glazba|pleši|ples",
+  "WC|zahod|toalet|kupaonica|piškiti|kakiti|nuša",
+  "kuća|dom|doma|stan",
+  "škola|vrtić|razred|učiti|učim",
+  "auto|automobil|voziti|vožnja|autobus|vozim",
+  "ptica|ptičica|letjeti|leti",
+  "riba|ribica|plivati|plivam",
+  "drvo|stablo|šuma",
+  "cvijet|cvijeće|cvjetić",
+  "sunce|sunčano|toplo",
+  "vruće|vruć|vruća|toplo|peče",
+  "hladno|hladan|hladna|zima",
+  "sretan|sretna|veseo|vesela|radostan|smijati se|smijem se|osmijeh",
+  "tužan|tužna|plakati|plačem|plač",
+  "ljut|ljuta|ljutit|bijesan|bijesna",
+  "bolestan|bolesna|boli|bol|liječnik|doktor",
+  "velik|veliki|velika|veliko|ogroman",
+  "malen|mali|mala|malo|sitan",
+  "više|još|puno|opet",
+  "gotovo|kraj|završeno|dosta|završi",
+  "ne|nemoj|neću|nema|ništa|nikad",
+  "da|može|u redu|ok|dobro",
+  "bok|pozdrav|zdravo|ćao|doviđenja|dobar dan|dobro jutro",
+  "hvala|zahvaljujem",
+  "oprosti|ispričavam se|pardon|žao mi je",
+  "mama|majka|mamica",
+  "tata|otac|tatica",
+  "ja|mene|meni|moj|moje",
+  "ti|tebe|tebi|tvoj|tvoje",
+  "telefon|mobitel|zvati|nazvati",
+  "jabuka|voće|banana",
+  "kruh|pecivo|sendvič",
+  "prljav|prljavo|prljava|blato|mrlja",
+  "sada|sad|odmah",
+  "poslije|kasnije|onda|nakon",
+  "prije|ranije",
+  "kada|kad|vrijeme|sat",
+  "gdje|mjesto|gdje je",
+  "u|unutra|unutar|u sredini",
+  "na|na vrhu|gore|iznad",
+  "ispod|dolje|na dnu|pod",
+  "pored|uz|kraj|blizu",
+  "daleko|tamo",
+  "lijevo|desno|strana",
+  "ispred|naprijed|iza|straga|nazad",
+  "sa|s|zajedno",
+  "bez|nema",
+  "crvena|plava|zelena|žuta|boja|boje"
+];
+const SYN = SYN_RAW.map(function(g){ return g.split("|").map(function(w){ return {raw:w, n:normWord(w)}; }); });
+const HR_SUFFIXES = ["jeti","ati","iti","eti","uti","ci","ti","amo","emo","imo","ate","ete","ite","aju","eju","am","em","im","as","es","is","ju","a","e","i","o","u"];
+function stemHr(w){
+  w=normWord(w); if(w.length<5 || w.indexOf(" ")>=0) return w;
+  for(let i=0;i<HR_SUFFIXES.length;i++){ const s=HR_SUFFIXES[i]; if(w.length-s.length>=3 && w.slice(-s.length)===s) return w.slice(0,-s.length); }
+  return w;
+}
+/* Za upit vraća skup srodnih riječi (iz rječnika) + korijen riječi */
+function relatedFor(q){
+  const nq=normWord(q), st=stemHr(nq), terms={}, shown=[], arasaac=[];
+  if(nq.length>=2){
+    SYN.forEach(function(g){
+      const hit=g.some(function(w){ return w.n===nq || (nq.length>=4 && (stemHr(w.n)===st || w.n.indexOf(nq)===0)); });
+      if(!hit) return;
+      g.forEach(function(w,i){ if(!terms[w.n]){ terms[w.n]=1; if(w.n!==nq) shown.push(w.raw); }
+        if(i<3 && arasaac.indexOf(w.raw)<0) arasaac.push(w.raw); });
+    });
+  }
+  return { nq:nq, stem:st, terms:terms, shown:shown, arasaac:arasaac };
+}
+function labelRelated(label, rel){
+  const nl=normWord(label); if(!nl || !rel.nq) return false;
+  if(rel.terms[nl]) return true;
+  if(nl.split(/\s+/).some(function(p){ return rel.terms[p]; })) return true;
+  if(rel.nq.length>=4 && rel.stem.length>=3 && stemHr(nl)===rel.stem) return true;
+  return false;
+}
+function labelMatches(label, q, rel){
+  const nl=normWord(label), nq=normWord(q); if(!nl || !nq) return false;
+  return nl.indexOf(nq)===0 || (nq.length>=2 && nl.indexOf(nq)>0) || labelRelated(label, rel);
+}
+
+/* ---------- Piktogrami već korišteni na spremljenim pločama ---------- */
+let usedCache=null, usedCacheVer=-1;
+function usedKey(c){ const d=String(c.imgData||""); return c.imgType+"|"+normWord(c.label)+"|"+d.length+"|"+d.slice(0,60)+d.slice(-120); }
+function usedPictos(){
+  if(usedCache && usedCacheVer===storeVer) return usedCache;
+  const map={};
+  Object.keys(store.boards).forEach(function(bid){
+    const b=store.boards[bid]; if(!b) return; const seen={};
+    (b.cells||[]).concat(b.stash||[]).forEach(function(c){
+      if(!c || !c.imgData || !c.imgType) return;
+      const k=usedKey(c); if(seen[k]) return; seen[k]=1;
+      let e=map[k];
+      if(!e) e=map[k]={ label:c.label||"", cat:c.cat||null, imgType:c.imgType, imgData:c.imgData, boards:0, last:0 };
+      e.boards++; e.last=Math.max(e.last, b.modified||0);
+    });
+  });
+  usedCache=Object.keys(map).map(function(k){ return map[k]; })
+    .sort(function(a,b){ return (b.boards-a.boards) || (b.last-a.last); });
+  usedCacheVer=storeVer;
+  return usedCache;
+}
+let usedExpanded=false;
+function refreshLibUsed(){ try{ const si=$("#searchInput"); if(si && !si.value.trim()) renderBuiltin(); }catch(e){} }
+function addUsedSection(box, list, limit, suffix){
+  if(!list || !list.length) return;
+  const hd=document.createElement("div"); hd.className="lib-sechd used";
+  hd.innerHTML='Već korišteno na tvojim pločama'+esc(suffix||"")+' ('+list.length+')';
+  const grid=document.createElement("div"); grid.className="picto-grid";
+  const show=usedExpanded ? list : list.slice(0,limit);
+  show.forEach(function(u){ grid.appendChild(pictoCard({ label:u.label||"(bez natpisa)", cat:u.cat, used:u })); });
+  box.appendChild(hd); box.appendChild(grid);
+  if(list.length>limit){
+    const t=document.createElement("button"); t.className="lib-toggle";
+    t.textContent = usedExpanded ? "Prikaži manje" : "Prikaži sve korištene ("+list.length+")";
+    t.onclick=function(){ usedExpanded=!usedExpanded; const si=$("#searchInput"); if(si.value.trim()) runSearch(si.value.trim()); else renderBuiltin(); };
+    box.appendChild(t);
+  } else {
+    const sp=document.createElement("div"); sp.style.height="6px"; box.appendChild(sp);
+  }
+}
 function runSearch(q){
   const box=$("#libResults"); box.innerHTML="";
   const res=searchBuiltins(q);
@@ -1680,10 +1846,20 @@ function runSearch(q){
     list.forEach(function(b){ grid.appendChild(pictoCard(b)); });
     box.appendChild(hd); box.appendChild(grid);
   };
+  const rel=relatedFor(q);
+  addUsedSection(box, usedPictos().filter(function(u){ return labelMatches(u.label, q, rel); }), 8, " za „"+q+"”");
   if(res.words.length) addSection("Ugrađeni piktogrami", res.words);
+  const direct={}; res.words.forEach(function(b){ direct[b.label]=1; });
+  const similar=BUILTIN.filter(function(b){ return !direct[b.label] && labelRelated(b.label, rel); });
+  if(similar.length){
+    addSection("Slične riječi", similar);
+    const note=document.createElement("div"); note.className="lib-related";
+    note.textContent="Prikazano jer je slično riječi „"+q+"”"+(rel.shown.length?" ("+rel.shown.slice(0,6).join(", ")+")":"")+".";
+    box.lastChild.before(note);
+  }
   res.cats.forEach(function(k){ addSection("Kategorija: "+chipName(k), BUILTIN.filter(function(b){return b.cat===k;})); });
   const ar=document.createElement("div"); ar.id="arasaacResults"; box.appendChild(ar);
-  if(normWord(q).length>=2) doSearch(q);
+  if(normWord(q).length>=2) doSearch(q, rel.arasaac);
   else ar.innerHTML='<div style="font-size:11.5px;color:var(--muted);padding:4px 2px 10px">Upiši barem 2 slova za pretragu ARASAAC baze.</div>';
 }
 
@@ -1697,13 +1873,23 @@ function applyLibSize(n){
 
 /* ---- ARASAAC pretraga ---- */
 let searchSeq=0;
-const doSearch = debounce(function(q){
+function arasaacFetch(lang,term){
+  return fetch(ARASAAC_API+"/"+lang+"/search/"+encodeURIComponent(term))
+    .then(function(r){ if(r.status===404) return []; if(!r.ok) throw new Error("net"); return r.json(); });
+}
+const doSearch = debounce(function(q, extra){
   const box=$("#arasaacResults"); if(!box) return;
   const lang=$("#searchLang").value;
   const seq=++searchSeq;
+  // slične riječi pretražujemo samo za hrvatski (rječnik je hrvatski)
+  const terms=[q].concat(lang==="hr" ? (extra||[]).filter(function(t){ return normWord(t)!==normWord(q); }).slice(0,3) : []);
   box.innerHTML='<div class="loading"><div class="spin"></div>Tražim „'+esc(q)+'” …</div>';
-  fetch(ARASAAC_API+"/"+lang+"/search/"+encodeURIComponent(q))
-    .then(function(r){ if(!r.ok) throw new Error("net"); return r.json(); })
+  Promise.all(terms.map(function(t,i){ return arasaacFetch(lang,t).catch(function(e){ if(i===0) throw e; return []; }); }))
+    .then(function(lists){
+      const seen={}, arr=[];
+      lists.forEach(function(l){ (l||[]).forEach(function(it){ if(it && it._id!=null && !seen[it._id]){ seen[it._id]=1; arr.push(it); } }); });
+      return arr;
+    })
     .then(function(arr){
       if(seq!==searchSeq) return;
       if(!arr || !arr.length){ if($("#libResults .picto")){ box.innerHTML='<div style="font-size:11.5px;color:var(--muted);padding:4px 2px 10px">ARASAAC: nema rezultata za „'+esc(q)+'”.</div>'; return; } box.innerHTML='<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4" stroke-linecap="round"/></svg>Nema rezultata za „'+esc(q)+'”.<br>Pokušaj drugu riječ ili promijeni jezik pretrage.</div>'; return; }
@@ -1711,7 +1897,9 @@ const doSearch = debounce(function(q){
       box.innerHTML="";
       const hd=document.createElement("div"); hd.className="lib-sechd";
       hd.textContent="ARASAAC rezultati ("+arr.length+")";
-      box.appendChild(hd); box.appendChild(grid);
+      box.appendChild(hd);
+      if(terms.length>1){ const n=document.createElement("div"); n.className="lib-related"; n.textContent="Uključene i slične riječi: "+terms.slice(1).join(", ")+"."; box.appendChild(n); }
+      box.appendChild(grid);
       const PAGE=60; let shown=0;
       const more=document.createElement("button"); more.className="btn sm lib-more";
       const showNext=function(){
