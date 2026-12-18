@@ -1,8 +1,21 @@
-const { app, BrowserWindow, Menu, dialog, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, shell, ipcMain } = require('electron');
 const path = require('path');
 const { autoUpdater } = require('electron-updater');
 
 let mainWindow = null;
+
+// Samo jedna pokrenuta aplikacija: drugi dvoklik na ikonu vraća postojeći prozor.
+// (Dva prozora nad istim pločama značila su gubitak spremljenog.)
+const isFirstInstance = app.requestSingleInstanceLock();
+if (!isFirstInstance) app.quit();
+app.on('second-instance', () => {
+  if (!mainWindow) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.focus();
+});
+
+// Odmah zapiši spremljeno na disk (inače Chromium čeka nekoliko sekundi)
+ipcMain.on('flush-storage', (e) => { e.sender.session.flushStorageData(); });
 
 /* ============================================================
    AUTOMATSKO AŽURIRANJE (GitHub Releases)
@@ -74,6 +87,7 @@ function createWindow () {
     icon: path.join(__dirname, 'build', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     autoHideMenuBar: false,
     webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
       spellcheck: true
@@ -85,7 +99,12 @@ function createWindow () {
   // Vanjske poveznice (npr. arasaac.org) otvori u zadanom pregledniku
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/.test(url)) { shell.openExternal(url); return { action: 'deny' }; }
-    return { action: 'allow' };
+    return { action: 'deny' };
+  });
+  mainWindow.webContents.on('will-navigate', (e, url) => {
+    if (/^file:/.test(url) && url.split(/[?#]/)[0] === mainWindow.webContents.getURL().split(/[?#]/)[0]) return;
+    e.preventDefault();
+    if (/^(https?|mailto):/.test(url)) shell.openExternal(url);
   });
 
   // Izvoz datoteka (PNG / SVG / JSON / piktogram) preko dijaloga "Spremi kao"
@@ -127,7 +146,8 @@ function createWindow () {
           defaultId: 1,
           noLink: true
         }).then((result) => {
-          if (result.response === 0) closeNow();
+          // korisnik je svjesno odbacio izmjene, pa se ne nude pri sljedećem pokretanju
+          if (result.response === 0) mainWindow.webContents.executeJavaScript('clearDraft()').catch(() => {}).then(closeNow);
         }).catch(() => closeNow());
       })
       .catch(() => { if (settled) return; settled = true; clearTimeout(guard); closeNow(); });
@@ -210,6 +230,7 @@ function buildMenu () {
 }
 
 app.whenReady().then(() => {
+  if (!isFirstInstance) return;
   createWindow();
   buildMenu();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

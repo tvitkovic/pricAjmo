@@ -258,6 +258,33 @@
   .cell .cdel:hover{color:var(--danger);background:var(--danger-soft);border-color:var(--danger-soft)}
   .cell .cdel svg{width:12px;height:12px}
 
+  .layout-box{border:1px solid var(--line);border-radius:12px;background:var(--panel-2);padding:12px;margin-bottom:14px}
+  .layout-box .field{margin-bottom:10px}
+  .layout-box .field>label{text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:600;margin-bottom:5px}
+  .layout-info{font-size:12px;line-height:1.5;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin-top:2px}
+  .layout-info.warn{color:#8a5a12;background:#fff8e8;border-color:#f0dcae}
+  .chk{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--ink);cursor:pointer}
+  .chk input{accent-color:var(--accent)}
+  details.look{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:14px}
+  details.look>summary{cursor:pointer;padding:11px 0;font-size:13px;font-weight:700}
+  details.look>summary small{display:block;font-weight:500;font-size:11px;color:var(--muted);margin:2px 0 0 14px}
+  .credit{position:absolute;left:30px;bottom:9px;font-size:7px;line-height:1;color:#8b95a1;font-weight:400;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ub-nav button svg,.ub-actions button svg{width:20px;height:20px;flex-shrink:0}
+  /* Uži zasloni: gumbi u gornjoj traci ostaju vidljivi, samo kraći */
+  @media (max-width:1380px){
+    .topbar{gap:8px;padding:10px 12px}
+    .brand small{display:none}
+    .board-name input{min-width:120px;width:150px}
+    .top-actions{gap:5px}
+    .top-actions .btn{padding:8px 10px}
+  }
+  @media (max-width:1180px){
+    .side.left{width:264px}
+    .side.right{width:272px}
+    .top-actions .btn .blab{display:none}
+    .save-state{overflow:hidden;text-overflow:ellipsis;max-width:130px}
+  }
+
   .prop-empty{text-align:center;color:var(--muted);padding:40px 18px;line-height:1.6;font-size:13px}
   .prop-empty .pe-ic{width:54px;height:54px;border-radius:13px;background:var(--panel-2);border:1px solid var(--line);display:grid;place-items:center;margin:0 auto 12px}
   .prop-empty .pe-ic svg{width:26px;height:26px;color:var(--muted);opacity:.7}
@@ -353,7 +380,7 @@
     .print-page:last-child{break-after:auto;page-break-after:auto}
   }
   #multiPrint{display:none}
-  .print-page{background:#fff;margin:0 auto;box-sizing:border-box}
+  .print-page{background:#fff;margin:0 auto;box-sizing:border-box;position:relative}
   .print-page:not(:last-child){break-after:page;page-break-after:always}
   .print-grid{display:grid}
   .print-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:#fff}
@@ -388,9 +415,9 @@
       </button>
       <button class="btn" id="btnMode" title="Prebaci između uređivanja i komunikacije"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9z" stroke-linejoin="round"/></svg><span id="btnModeLabel">Komunikacija</span></button>
       <button class="btn" id="btnInstall" style="display:none" title="Instaliraj aplikaciju na uređaj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M8 11l4 4 4-4M5 21h14" stroke-linecap="round" stroke-linejoin="round"/></svg>Instaliraj</button>
-      <button class="btn edit-only" id="btnTemplatesTop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Predlošci</button>
-      <button class="btn edit-only" id="btnNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Nova</button>
-      <button class="btn edit-only" id="btnDeleteBoard" title="Izbriši trenutnu ploču"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke-linecap="round" stroke-linejoin="round"/></svg>Izbriši</button>
+      <button class="btn edit-only" id="btnTemplatesTop" title="Predlošci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="blab">Predlošci</span></button>
+      <button class="btn edit-only" id="btnNew" title="Nova ploča"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg><span class="blab">Nova</span></button>
+      <button class="btn edit-only" id="btnDeleteBoard" title="Izbriši trenutnu ploču"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="blab">Izbriši</span></button>
       <div class="menu-wrap edit-only" id="saveWrap">
         <button class="btn primary edit-only" id="btnSave" title="Spremi (Ctrl+S) — klik za više mogućnosti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z" stroke-linejoin="round"/><path d="M8 4v5h7M8 14h8" stroke-linecap="round"/></svg>Spremi<svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 10l5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="menu save-menu" id="saveMenu">
@@ -401,7 +428,7 @@
         </div>
       </div>
       <div class="menu-wrap">
-        <button class="btn edit-only" id="btnExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M8 7l4-4 4 4M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4" stroke-linecap="round" stroke-linejoin="round"/></svg>Izvoz</button>
+        <button class="btn edit-only" id="btnExport" title="Izvoz i ispis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M8 7l4-4 4 4M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="blab">Izvoz</span></button>
         <div class="menu" id="exportMenu">
           <div class="mlabel">Izvezi cijelu ploču</div>
           <button data-act="print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v6H8z" stroke-linejoin="round"/></svg>Ispis / PDF</button>
@@ -485,20 +512,8 @@
       </div>
       <div class="canvas-toolbar no-print">
         <div class="ct-group">
-          <span class="ct-label">Raspored</span>
-          <div class="zoomr" style="padding:2px 4px">
-            <span style="font-size:12px;color:var(--muted);padding:0 2px">Stupci</span>
-            <button id="colMinus" title="Manje stupaca">−</button>
-            <span class="zval" id="colsVal" style="min-width:24px">4</span>
-            <button id="colPlus" title="Više stupaca">+</button>
-          </div>
-          <div class="zoomr" style="padding:2px 4px">
-            <span style="font-size:12px;color:var(--muted);padding:0 2px">Redovi</span>
-            <button id="rowMinus" title="Manje redova">−</button>
-            <span class="zval" id="rowsVal" style="min-width:24px">3</span>
-            <button id="rowPlus" title="Više redova">+</button>
-          </div>
-          <span class="ct-label" id="perPage" style="color:var(--accent-d);font-weight:700">12 polja</span>
+          <button class="btn sm" id="btnLayout" title="Papir, dimenzije i broj polja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>Raspored i dimenzije</button>
+          <span class="ct-label" id="perPage" style="color:var(--accent-d);font-weight:700"></span>
         </div>
         <div class="ct-sep"></div>
         <div class="ct-group">
@@ -603,39 +618,42 @@
       </div>
 
       <div class="tab-body" id="rtabBoard" style="display:none">
-        <div class="section">
-          <label>Mreža (broj polja po stranici)</label>
+        <div class="layout-box">
+          <div class="field">
+            <label>Dimenzije</label>
+            <select id="layoutPreset"></select>
+          </div>
+          <div class="field">
+            <label>Papir</label>
+            <select id="pageFmt">
+              <option value="a4p" selected>A4 — uspravno</option>
+              <option value="a4l">A4 — položeno</option>
+              <option value="letterp">Letter — uspravno</option>
+              <option value="letterl">Letter — položeno</option>
+              <option value="fit">Prilagodi sadržaju</option>
+            </select>
+          </div>
           <div class="row2">
-            <div class="field" style="margin-bottom:0">
-              <label style="text-transform:none;font-size:11px;color:var(--muted)">Stupci</label>
-              <input type="number" id="inCols" min="1" max="12" value="4">
+            <div class="field"><label>Stupci</label><input type="number" id="inCols" min="1" max="12" value="4"></div>
+            <div class="field"><label>Redovi</label><input type="number" id="inRows" min="1" max="14" value="3"></div>
+          </div>
+          <div id="cellSizeRow">
+            <div class="row2">
+              <div class="field"><label>Širina polja (cm)</label><input type="number" id="cellWNum" min="1.6" max="19" step="0.1"></div>
+              <div class="field"><label>Visina polja (cm)</label><input type="number" id="cellHNum" min="1.6" max="19" step="0.1"></div>
             </div>
-            <div class="field" style="margin-bottom:0">
-              <label style="text-transform:none;font-size:11px;color:var(--muted)">Redovi</label>
-              <input type="number" id="inRows" min="1" max="14" value="3">
-            </div>
+            <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="lockRatio" checked> Kvadratna polja</label>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px" id="gridPresets"></div>
+          <div class="field">
+            <label>Razmak između polja</label>
+            <div class="slider-row"><input type="range" id="gapR" min="0" max="120" value="10"><span class="val" id="gapVal">10</span></div>
+          </div>
+          <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="showTitle" checked> Naslov ploče na stranici</label>
+          <div class="layout-info" id="layoutInfo"></div>
+          <button class="btn sm" id="btnMaxGrid" style="width:100%;justify-content:center;margin-top:8px;display:none"></button>
         </div>
-        <div class="section">
-          <label>Veličina polja</label>
-          <div class="field" style="margin-bottom:10px">
-            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px"><span>Širina</span><span id="cellWCm" style="font-weight:600;color:var(--accent-d)">≈ 3,2 cm</span></div>
-            <div class="slider-row" style="gap:10px"><input type="range" id="cellW" min="60" max="720" value="120" style="flex:1"><input type="number" id="cellWNum" min="1.6" max="19" step="0.1" style="width:64px;flex-shrink:0;padding:5px 6px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;text-align:center"><span class="val" style="flex-shrink:0">cm</span><span id="cellWVal" style="display:none">120</span></div>
-          </div>
-          <div class="field" style="margin-bottom:10px">
-            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px"><span>Visina</span><span id="cellHCm" style="font-weight:600;color:var(--accent-d)">≈ 3,2 cm</span></div>
-            <div class="slider-row" style="gap:10px"><input type="range" id="cellH" min="60" max="720" value="120" style="flex:1"><input type="number" id="cellHNum" min="1.6" max="19" step="0.1" style="width:64px;flex-shrink:0;padding:5px 6px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;text-align:center"><span class="val" style="flex-shrink:0">cm</span><span id="cellHVal" style="display:none">120</span></div>
-          </div>
-          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--ink);text-transform:none;letter-spacing:0;cursor:pointer;margin-top:4px">
-            <input type="checkbox" id="lockRatio" checked style="accent-color:var(--accent)"> Zaključaj kvadratni omjer
-          </label>
-          <div id="cellShrinkNote" style="display:none;font-size:11.5px;color:#22566e;background:#eaf5fb;border:1px solid #c5e1ef;border-radius:9px;padding:8px 10px;margin:10px 0 0;line-height:1.45"></div>
-          <div id="cellSizeFillNote" style="display:none;font-size:11.5px;color:#8a5a12;background:#fff8e8;border:1px solid #f0dcae;border-radius:9px;padding:8px 10px;margin:10px 0 0;line-height:1.45">
-            Veličina polja je <b>zaključana</b> jer je uključeno „Popuni cijelu stranicu poljima” — računa se automatski.
-            <button class="btn sm" id="btnUnlockCellSize" style="width:100%;justify-content:center;margin-top:8px">Otključaj i podesi ručno</button>
-          </div>
-        </div>
+        <details class="look">
+          <summary>Izgled polja<small>sličica, natpisi, rub i bojanje</small></summary>
         <div class="section">
           <label>Veličina sličice u polju</label>
           <div class="slider-row" style="gap:10px">
@@ -644,10 +662,6 @@
             <span class="val" style="flex-shrink:0">%</span>
           </div>
           <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.45">Manja sličica = više bijelog prostora i jasniji natpis.</div>
-        </div>
-        <div class="section">
-          <label>Razmak između polja</label>
-          <div class="slider-row"><input type="range" id="gapR" min="0" max="120" value="10"><span class="val" id="gapVal">10</span></div>
         </div>
         <div class="section">
           <label>Natpisi</label>
@@ -687,29 +701,7 @@
             </select>
           </div>
         </div>
-        <div class="section">
-          <label>Stranica</label>
-          <div class="field" style="margin-bottom:10px">
-            <select id="pageFmt">
-              <option value="fit">Prilagodi sadržaju</option>
-              <option value="a4p" selected>A4 — uspravno</option>
-              <option value="a4l">A4 — položeno</option>
-              <option value="letterp">Letter — uspravno</option>
-              <option value="letterl">Letter — položeno</option>
-            </select>
-          </div>
-          <button class="btn sm" id="btnFitPage" style="width:100%;justify-content:center;margin-bottom:10px" title="Automatski namjesti da ništa ne izlazi izvan ruba stranice pri ispisu">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16M4 9h16" opacity=".5"/></svg>
-            Popravi razmještaj (bez izlaska izvan stranice)
-          </button>
-          <label id="fillPageRow" style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--ink);text-transform:none;letter-spacing:0;cursor:pointer;margin-bottom:8px">
-            <input type="checkbox" id="fillPage" style="accent-color:var(--accent)"> Popuni cijelu stranicu poljima
-          </label>
-          <p id="fillPageHint" style="font-size:11px;color:var(--muted);margin:-4px 0 10px;line-height:1.4">Polja se same proširuju da prekriju cijelu stranicu, bez praznog prostora — slike i dalje možeš povlačiti u njih.</p>
-          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--ink);text-transform:none;letter-spacing:0;cursor:pointer">
-            <input type="checkbox" id="showTitle" checked style="accent-color:var(--accent)"> Prikaži naslov ploče na stranici
-          </label>
-        </div>
+        </details>
       </div>
 
       <div class="tab-body" id="rtabColors" style="display:none">
@@ -1060,8 +1052,9 @@ function toast(msg,type){
   setTimeout(function(){ t.style.transition=".25s"; t.style.opacity="0"; t.style.transform="translateY(8px)"; setTimeout(function(){t.remove();},260); },2400);
 }
 
-let confirmCb=null;
-function confirmDlg(title,msg,okLabel,danger){
+let confirmCb=null, confirmSticky=false;
+function confirmDlg(title,msg,okLabel,danger,cancelLabel){
+  $("#confCancel").textContent=cancelLabel||"Odustani"; confirmSticky=!!cancelLabel;
   okLabel=okLabel||"Potvrdi";
   return new Promise(function(res){
     $("#confTitle").textContent=title; $("#confMsg").textContent=msg;
@@ -1074,7 +1067,7 @@ function confirmDlg(title,msg,okLabel,danger){
 /* confirm wiring */
 $("#confOk").onclick=function(){ if(confirmCb) confirmCb(true); };
 $("#confCancel").onclick=function(){ if(confirmCb) confirmCb(false); };
-$("#confirmOverlay").onclick=function(e){ if(e.target.id==="confirmOverlay" && confirmCb) confirmCb(false); };
+$("#confirmOverlay").onclick=function(e){ if(e.target.id==="confirmOverlay" && confirmCb && !confirmSticky) confirmCb(false); };
 
 /* ============================================================
    MODEL
@@ -1150,14 +1143,37 @@ function loadStore(){
 }
 let storeVer=0;
 function persist(){ storeVer++;
-  try{ localStorage.setItem(LS_KEY, JSON.stringify({boards:store.boards, order:store.order, fitz:fitz, userTemplates:store.userTemplates, folders:store.folders})); return true; }
+  try{ localStorage.setItem(LS_KEY, JSON.stringify({boards:store.boards, order:store.order, fitz:fitz, userTemplates:store.userTemplates, folders:store.folders})); flushDisk(); return true; }
   catch(e){ toast("Spremanje nije uspjelo — moguće je da je prostor preglednika pun.","err"); return false; }
 }
 let dirty=false;
 /* Komunikacijski (use) način rada */
 let useMode=false, editBackup=null, navStack=[], sentence=[];
 function markDirty(){ dirty=true; updateSaveState(); scheduleCommit(); }
-function updateSaveState(){ const el=$("#saveState"); if(!board) return;
+/* Nespremljeni rad čuva se sam u skici; nakon naglog gašenja nudi se „Nastavi gdje si stao”. */
+const DRAFT_KEY="aac_draft_v1";
+let draftReady=false, _dt=null;
+function flushDisk(){ try{ if(window.pricajmo) window.pricajmo.flush(); }catch(e){} }
+function writeDraft(){
+  clearTimeout(_dt); _dt=null;
+  if(!draftReady || !dirty || !board || useMode) return;
+  try{ localStorage.setItem(DRAFT_KEY, JSON.stringify({at:Date.now(), board:board})); flushDisk(); }catch(e){}
+}
+function clearDraft(){ clearTimeout(_dt); _dt=null; if(localStorage.getItem(DRAFT_KEY)!==null){ localStorage.removeItem(DRAFT_KEY); flushDisk(); } }
+function syncDraft(){ if(!draftReady) return; if(!dirty) clearDraft(); else if(!_dt) _dt=setTimeout(writeDraft,1000); }
+function offerDraft(){
+  let d=null; try{ d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null"); }catch(e){}
+  if(!d || !d.board || !Array.isArray(d.board.cells) || !d.board.cols){ draftReady=true; clearDraft(); return; }
+  const when=new Date(d.at).toLocaleString("hr-HR",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
+  confirmDlg("Nastavi gdje si stao?","Aplikacija je zatvorena prije spremanja ploče „"+(d.board.name||"Nova ploča")+"” (zadnja izmjena "+when+").","Nastavi",false,"Odbaci izmjene").then(function(ok){
+    draftReady=true;
+    if(!ok){ clearDraft(); return; }
+    board=d.board; clearSelection(); dirty=true;
+    syncControls(); renderFkey(); renderBoard(); renderCellProps(); renderBoardList(); updateSaveState(); resetHistory(); setTimeout(zoomFit,30);
+    toast("Vraćen nespremljeni rad — spremi ga da ga zadržiš","ok");
+  });
+}
+function updateSaveState(){ const el=$("#saveState"); if(!board) return; syncDraft();
   el.innerHTML = dirty ? "Nespremljene promjene" : "<b>Spremljeno</b>"; }
 function saveBoard(silent){
   board.modified=Date.now();
@@ -1257,23 +1273,22 @@ function fitCellsToPage(b, availW, availH){
   if(sc>=1) return { cw:b.cellW, ch:b.cellH, mode:"manual" };
   return { cw:Math.max(24,Math.floor(b.cellW*sc)), ch:Math.max(24,Math.floor(b.cellH*sc)), mode:"shrunk" };
 }
-function applyFixedPageSizing(){
-  const page=$("#page"), grid=$("#grid"), title=$("#pageTitle");
-  const pad=30;
-  const mm=3.7795; let pageW=0,pageH=0;
+function pageAvail(){
+  const title=$("#pageTitle"), pad=30, mm=3.7795; let w=0,h=0;
   switch(board.pageFmt){
-    case "a4p": pageW=210*mm; pageH=297*mm; break;
-    case "a4l": pageW=297*mm; pageH=210*mm; break;
-    case "letterp": pageW=215.9*mm; pageH=279.4*mm; break;
-    case "letterl": pageW=279.4*mm; pageH=215.9*mm; break;
+    case "a4p": w=210*mm; h=297*mm; break;
+    case "a4l": w=297*mm; h=210*mm; break;
+    case "letterp": w=215.9*mm; h=279.4*mm; break;
+    case "letterl": w=279.4*mm; h=215.9*mm; break;
   }
-  pageW=Math.round(pageW); pageH=Math.round(pageH);
   const titleH = title.classList.contains("hidden") ? 0 : (title.offsetHeight+16);
-  const r=fitCellsToPage(board, pageW-pad*2, pageH-pad*2-titleH);
+  return { w:Math.round(w)-pad*2, h:Math.round(h)-pad*2-titleH };
+}
+function applyFixedPageSizing(){
+  const grid=$("#grid"), a=pageAvail(), r=fitCellsToPage(board, a.w, a.h);
   grid.style.gridTemplateColumns="repeat("+board.cols+", "+r.cw+"px)";
   grid.style.gridAutoRows=r.ch+"px";
   effCell={w:r.cw,h:r.ch,mode:r.mode};
-  if($("#cellWNum")) syncCellSizeUI();
 }
 /* Ručni položaj sličice u kvadratu: {dx,dy} = pomak u udjelu kvadrata, s = povećanje (1 = cijela stane) */
 function normImgPos(p){
@@ -1292,6 +1307,21 @@ function imgMarkup(c){
   return '<div class="cbox">'+inner+'</div>';
 }
 
+/* Sitan potpis ARASAAC-a dolje lijevo — samo kad ploča sadrži njihove piktograme.
+   Nove sličice nose oznaku src; starije se prepoznaju po formatu (kvadratni PNG oko 300 px). */
+const CREDIT_TEXT="Piktogrami: Sergio Palao / ARASAAC (arasaac.org), CC BY-NC-SA, © Vlada Aragonije";
+function isArasaacCell(c){
+  if(!c || !c.imgData) return false;
+  if(c.src==="arasaac") return true;
+  const d=String(c.imgData);
+  if(c.imgType==="url") return d.indexOf("arasaac.org")>=0;
+  if(d.indexOf("data:image/png;base64,")!==0) return false;
+  try{ const b=atob(d.slice(22,54)); const n=function(o){ return b.charCodeAt(o)*16777216+b.charCodeAt(o+1)*65536+b.charCodeAt(o+2)*256+b.charCodeAt(o+3); }; const w=n(16); return w===n(20) && w>=296 && w<=300; }catch(e){ return false; }
+}
+function needsCredit(b){ return b.cells.some(isArasaacCell); }
+function creditEl(){ const d=document.createElement("div"); d.className="credit"; d.textContent=CREDIT_TEXT; return d; }
+function updateCredit(){ const page=$("#page"), old=$(".credit",page); if(old) old.remove(); if(needsCredit(board)) page.appendChild(creditEl()); }
+
 function renderBoard(){
   if(!board) return;
   setTimeout(updatePrintPageSize,0);
@@ -1301,7 +1331,7 @@ function renderBoard(){
   $("#page").style.setProperty("--title-size", Math.max(16, board.labSize+5)+"px");
   grid.style.setProperty("--gap", board.gap+"px");
   if(isFixedPageFmt(board.pageFmt)){ applyFixedPageSizing(); }
-  else { grid.style.gridTemplateColumns="repeat("+board.cols+", "+board.cellW+"px)"; grid.style.gridAutoRows=board.cellH+"px"; effCell={w:null,h:null,mode:"free"}; if($("#cellWNum")) syncCellSizeUI(); }
+  else { grid.style.gridTemplateColumns="repeat("+board.cols+", "+board.cellW+"px)"; grid.style.gridAutoRows=board.cellH+"px"; effCell={w:null,h:null,mode:"free"}; }
   grid.innerHTML="";
   board.cells.forEach(function(c,i){
     const cell=document.createElement("div");
@@ -1341,8 +1371,8 @@ function renderBoard(){
     grid.appendChild(cell);
   });
   bindCellEvents();
-  $("#perPage").textContent=(board.rows*board.cols)+" polja";
-  $("#colsVal").textContent=board.cols; $("#rowsVal").textContent=board.rows;
+  updateCredit();
+  syncLayoutUI(document.activeElement===$("#cellWNum")?"w":document.activeElement===$("#cellHNum")?"h":null);
 }
 
 function bindCellEvents(){
@@ -1361,7 +1391,7 @@ function bindCellEvents(){
     cell.addEventListener("dragleave",function(){ cell.classList.remove("dragover"); });
     cell.addEventListener("drop",function(e){ e.preventDefault(); cell.classList.remove("dragover");
       const from=e.dataTransfer.getData("text/cell"); const pic=e.dataTransfer.getData("text/picto");
-      if(from!==""){ swapCells(+from,i); } else if(pic!==""){ try{ placePictoData(JSON.parse(pic),i); selectCell(i); }catch(_){} } });
+      if(from!==""){ swapCells(+from,i); } else if(pic!==""){ try{ const pd=JSON.parse(pic); placePictoData(pd,i); selectCell(i); if(pd.imgType==="url") embedArasaac(pd.imgData); }catch(_){} } });
   });
   if(!useMode){ $$("[data-del]",$("#grid")).forEach(function(b){ b.addEventListener("click",function(e){ e.stopPropagation(); clearCell(+b.dataset.del); }); }); }
 }
@@ -1568,7 +1598,7 @@ function openImagePositioner(idx){
 function maybeAutoCat(c){ if(!board.autoCat || !c.label) return false; const cat=classifyWord(c.label); if(cat){ c.cat=cat; if(fitz[cat]) c.color=fitz[cat].color; return true; } return false; }
 function placePictoData(data,idx){
   const c=board.cells[idx];
-  c.imgType=data.imgType; c.imgData=data.imgData; c.imgPos=null; // novi piktogram = novi kadar
+  c.imgType=data.imgType; c.imgData=data.imgData; c.src=data.src||null; c.imgPos=null; // novi piktogram = novi kadar
   if(!c.label) c.label=data.label||"";
   if(data.cat){ c.cat=data.cat; if(!c.color && fitz[data.cat]) c.color=fitz[data.cat].color; }
   else maybeAutoCat(c);
@@ -1623,8 +1653,8 @@ function pictoCard(opts){
   // drag data
   div.addEventListener("dragstart",function(e){
     let data;
-    if(used) data={ label:used.label, cat:used.cat, imgType:used.imgType, imgData:used.imgData };
-    else if(isArasaac) data={ label:opts.label, cat:null, imgType:"url", imgData:ARASAAC_IMG(opts.id) };
+    if(used) data={ label:used.label, cat:used.cat, imgType:used.imgType, imgData:used.imgData, src:used.src };
+    else if(isArasaac) data={ label:opts.label, cat:null, imgType:"url", src:"arasaac", imgData:ARASAAC_IMG(opts.id) };
     else data={ label:opts.label, cat:opts.cat, imgType:"svg", imgData:opts.svg };
     e.dataTransfer.setData("text/picto", JSON.stringify(data));
     e.dataTransfer.effectAllowed="copy";
@@ -1632,7 +1662,7 @@ function pictoCard(opts){
   // click = place into target cell
   div.addEventListener("click",function(e){
     if(e.target.closest(".dl")) return;
-    if(used){ placeFromLibrary({ label:used.label, cat:used.cat, imgType:used.imgType, imgData:used.imgData }); }
+    if(used){ placeFromLibrary({ label:used.label, cat:used.cat, imgType:used.imgType, imgData:used.imgData, src:used.src }); }
     else if(isArasaac){ addArasaacToBoard(opts); }
     else { placeFromLibrary(pictoFromBuiltin(opts)); }
   });
@@ -1692,75 +1722,113 @@ function searchBuiltins(q){
    Svaka grupa = riječi koje se traže zajedno. Prva riječ je osnovni oblik;
    prve riječi grupe šalju se i u ARASAAC pretragu. */
 const SYN_RAW = [
-  "gledati|vidjeti|promatrati|pogledati|gledam|gleda|gledaj|gledamo|vidim|vidi|vidiš|vidimo|pogledaj|oči",
-  "slušati|čuti|slušam|sluša|slušaj|čujem|čuje|uho|uši",
-  "govoriti|reći|pričati|razgovarati|govorim|govori|kažem|reci|pričam|priča",
-  "pitati|pitam|pitanje|pitaj",
-  "jesti|ručati|papati|jedem|jede|jedi|jedemo|hrana|ručak|doručak|večera|užina|gladan|gladna",
-  "piti|popiti|pijem|pije|pij|pijemo|voda|sok|mlijeko|žedan|žedna",
-  "spavati|odmarati|drijemati|spavam|spava|spavaj|krevet|umoran|umorna|laku noć|odmor",
-  "ići|hodati|šetati|otići|krenuti|idem|ide|idemo|idi|hodam|šetnja|šetam",
-  "doći|dolaziti|dođi|dolazim|dođem|dođe",
-  "trčati|juriti|trčim|trči|brzo|brz",
-  "stati|zaustaviti|stani|stop|stojim|stoj|čekati",
-  "čekati|čekam|čeka|čekaj|pričekaj|polako",
-  "sjediti|sjesti|sjedim|sjedi|sjedni|stolica",
-  "htjeti|željeti|trebati|hoću|želim|trebam|hoćeš|želiš|molim",
-  "pomoći|pomagati|pomozi|pomozi mi|pomoć|pomažem",
-  "voljeti|sviđati|volim|voli|volim te|sviđa|zagrljaj|grliti|maziti",
-  "igrati|igrati se|igram|igra|igraj|igrajmo|igračka|lopta|zabava",
-  "dati|uzeti|dobiti|daj|dajem|uzmi|uzimam|imati|imam",
-  "otvoriti|otvarati|otvori|otvaram|otvoreno|vrata",
-  "zatvoriti|zatvarati|zatvori|zatvaram|zatvoreno",
-  "raditi|napraviti|praviti|radim|radi|napravi|posao",
-  "čitati|pročitati|čitam|čita|čitaj|knjiga|slikovnica|priča",
-  "pisati|crtati|bojati|pišem|piši|crtam|crtaj|olovka|bojice",
-  "prati|oprati|umivati|kupati|perem|pere|operi|kupanje|sapun|čisto|tuš",
-  "pjevati|plesati|pjevam|pjevaj|pjesma|glazba|pleši|ples",
-  "WC|zahod|toalet|kupaonica|piškiti|kakiti|nuša",
-  "kuća|dom|doma|stan",
-  "škola|vrtić|razred|učiti|učim",
-  "auto|automobil|voziti|vožnja|autobus|vozim",
-  "ptica|ptičica|letjeti|leti",
-  "riba|ribica|plivati|plivam",
-  "drvo|stablo|šuma",
-  "cvijet|cvijeće|cvjetić",
-  "sunce|sunčano|toplo",
-  "vruće|vruć|vruća|toplo|peče",
-  "hladno|hladan|hladna|zima",
-  "sretan|sretna|veseo|vesela|radostan|smijati se|smijem se|osmijeh",
-  "tužan|tužna|plakati|plačem|plač",
-  "ljut|ljuta|ljutit|bijesan|bijesna",
-  "bolestan|bolesna|boli|bol|liječnik|doktor",
+  "gledati|vidjeti|promatrati|pogledati|oči|gledam|gleda|gledaj|gledamo|vidim|vidi|vidiš|vidimo|pogledaj|oko",
+  "slušati|čuti|uho|glazba|sluša|slušaj|čujem|čuje|uši|slušalice|slušam",
+  "govoriti|reći|pričati|razgovarati|govori|kažem|reci|pričam|priča|usta|govorim",
+  "pitati|pitanje|pitam|pitaj",
+  "jesti|ručati|hrana|gladan|jede|jedi|jedemo|papati|gladna|žlica|vilica|tanjur|jedem",
+  "doručak|ručak|večera|užina|obrok|jesti|doručkovati|ručati|večerati|užinati",
+  "piti|voda|sok|žedan|čaša|popiti|pijem|pije|pij|pijemo|mlijeko|žedna|šalica|boca",
+  "spavati|krevet|umoran|odmarati se|pidžama|drijemati|spavam|spava|spavaj|umorna|laku noć|odmor|jastuk|deka|san",
+  "ići|hodati|šetati|otići|idem|ide|idemo|idi|hodam|šetnja|šetam|krenuti",
+  "doći|dolaziti|dođe|dođi|dolazim|dođem",
+  "trčati|brzo|brz|juriti|trčim|trči",
+  "stati|zaustaviti|stani|stop|stoj|čekati|stojim",
+  "čekati|čeka|polako|strpljenje|red|čekam|čekaj|pričekaj",
+  "sjediti|sjesti|stolica|sjedi|sjedni|stolac|sjedim",
+  "htjeti|željeti|trebati|želim|trebam|hoćeš|želiš|molim|hoću",
+  "pomoći|pomozi mi|pomoć|pomažem|pomagati|pomozi",
+  "voljeti|sviđati|zagrljaj|poljubac|srce|volim|voli|volim te|sviđa|grliti|zagrliti|maziti",
+  "igrati|igrati se|igračka|lopta|igra|igram|igraj|igrajmo|zabava|kocke|lutka|slagalica",
+  "dati|uzeti|dobiti|imati|daj|dajem|uzmi|uzimam|imam",
+  "otvoriti|vrata|otvoreno|otvarati|otvori|otvaram",
+  "zatvoriti|vrata|zatvoreno|zatvarati|zatvori|zatvaram",
+  "raditi|napraviti|radi|napravi|posao|praviti|radim",
+  "čitati|knjiga|slikovnica|priča|čita|čitaj|pročitati|čitam",
+  "pisati|crtati|bojati|olovka|bojice|pišem|piši|crtam|crtaj|papir|flomaster",
+  "rezati|škare|papir|lijepiti|ljepilo|režem|reži|lijepim|kolaž",
+  "tuš|tuširati se|kupati se|kada|kupaonica|kupati|kupanje|tuširanje|tuširam se|kupam|kupam se|ručnik|sapun|šampon|prati|oprati|voda",
+  "prati|oprati|prati ruke|sapun|umivati se|perem|pere|operi|umivati|umivaonik|lavabo|ručnik|čist|čisto",
+  "prati zube|četkica za zube|pasta za zube|zubi|zubar|zub|četkica|pasta",
+  "češljati se|češalj|kosa|četka|češljati|šišati|frizer|frizerka|frizura",
+  "WC|zahod|toalet|toaletni papir|kupaonica|piškiti|kakiti|nuša|tuta|pelena|pelene|kahlica",
+  "oblačiti se|obući|odjeća|hlače|majica|odijevati|obući se|jakna|čarape|cipele|obuci|obuj|haljina",
+  "svući se|skinuti|odjeća|pidžama|svlačiti se|skini",
+  "cipele|tenisice|čizme|papuče|obuti|čarape|obuća|sandale|obuj",
+  "jakna|kaput|kapa|šal|rukavice|zima|hladno",
+  "pjevati|pjesma|glazba|plesati|pjevaj|pleši|ples|bubanj|gitara|pjevam",
+  "kuća|dom|stan|obitelj|doma",
+  "škola|vrtić|razred|učiti|učiteljica|učim|učitelj|odgojiteljica|odgojitelj|školska torba|torba",
+  "učenik|učenica|dijete|prijatelj|djeca|prijateljica|dječak|djevojčica",
+  "auto|automobil|voziti|autobus|vožnja|vozim|promet|sigurnosni pojas",
+  "autobus|vlak|tramvaj|avion|brod|kombi|putovati|putovanje|bicikl|kamion",
+  "bicikl|romobil|kaciga|voziti bicikl",
+  "igralište|tobogan|ljuljačka|park|pijesak|klackalica|penjalica|pješčanik",
+  "bazen|plivati|more|plaža|kupaći kostim|ljeto|plivam",
+  "trgovina|kupovati|dućan|novac|kupiti|kupujem|kupovina|platiti|košarica",
+  "liječnik|bolnica|lijek|doktor|bolestan|doktorica|liječnica|injekcija|cijepljenje|medicinska sestra",
+  "boli|bol|bolestan|flaster|glava|bolesna|temperatura|boljeti|boli me|prehlada|kašalj",
+  "glava|lice|kosa|oko|nos|usta|uho|tijelo",
+  "ruka|prst|šaka|noga|stopalo|tijelo|koljeno",
+  "pas|mačka|životinja|kućni ljubimac|životinje|ljubimac|psić|mačić",
+  "krava|konj|svinja|ovca|kokoš|farma|koza|seoske životinje|domaće životinje",
+  "lav|slon|majmun|medvjed|tigar|zoološki vrt|žirafa",
+  "ptica|letjeti|gnijezdo|leti|ptičica",
+  "riba|plivati|akvarij|ribica|plivam",
+  "drvo|stablo|šuma|list|priroda",
+  "cvijet|cvijeće|vrt|biljka|livada|cvjetić",
+  "sunce|sunčano|vrijeme|ljeto|toplo",
+  "kiša|kišobran|oblak|kabanica|gumene čizme|oluja|vjetar|kišno",
+  "snijeg|zima|snjegović|sanjke|hladno",
+  "proljeće|ljeto|jesen|zima|godišnje doba|godišnja doba",
+  "vruće|vrućina|toplo|sunce|vruć|vruća|peče",
+  "hladno|zima|hladan|hladna|smrznuti",
+  "sretan|veseo|smijati se|sretna|vesela|smijem se|osmijeh|veselje|radostan|osjećaj",
+  "tužan|plakati|tužna|plačem|plač|tuga|osjećaj|suze",
+  "ljut|bijesan|vikati|ljuta|bijesna|ljutnja|bijes|ljutit|osjećaj",
+  "strah|uplašen|bojati se|bojim se|prestrašen|osjećaj|uplašena",
+  "miran|smiriti se|disati|tišina|opustiti se|mir|smiri se|buka|tiho",
   "velik|veliki|velika|veliko|ogroman",
-  "malen|mali|mala|malo|sitan",
+  "mali|mala|malo|malen|sitan",
   "više|još|puno|opet",
-  "gotovo|kraj|završeno|dosta|završi",
-  "ne|nemoj|neću|nema|ništa|nikad",
+  "kraj|završiti|dosta|završi|gotovo|završeno",
+  "ne|nema|ništa|nikad|zabranjeno|nemoj|neću",
   "da|može|u redu|ok|dobro",
-  "bok|pozdrav|zdravo|ćao|doviđenja|dobar dan|dobro jutro",
-  "hvala|zahvaljujem",
-  "oprosti|ispričavam se|pardon|žao mi je",
-  "mama|majka|mamica",
-  "tata|otac|tatica",
+  "bok|pozdrav|pozdraviti|doviđenja|zdravo|ćao|dobar dan|dobro jutro",
+  "hvala|zahvaliti|zahvaljujem",
+  "oprosti|ispričati se|ispričavam se|žao mi je|pardon",
+  "mama|majka|obitelj|mamica",
+  "tata|otac|obitelj|tatica",
+  "baka|djed|obitelj|deda|nono|baba|nona",
+  "brat|sestra|obitelj|beba",
   "ja|mene|meni|moj|moje",
-  "ti|tebe|tebi|tvoj|tvoje",
+  "ti|tvoj|tebe|tebi|tvoje",
   "telefon|mobitel|zvati|nazvati",
-  "jabuka|voće|banana",
-  "kruh|pecivo|sendvič",
-  "prljav|prljavo|prljava|blato|mrlja",
+  "tablet|računalo|televizija|crtić|televizor|gledati televiziju|crtani film",
+  "jabuka|voće|banana|kruška|jagoda|naranča|grožđe",
+  "povrće|mrkva|rajčica|salata|krumpir|krastavac",
+  "kruh|sendvič|pecivo|pekara|maslac",
+  "keks|čokolada|sladoled|bombon|torta|kolač|slatkiši|slatkiš",
+  "juha|meso|riža|tjestenina|piletina|pizza|špageti",
+  "rođendan|torta|poklon|balon|slavlje|proslava",
+  "božić|božićno drvce|djed božićnjak|poklon|blagdan",
+  "čistiti|pospremiti|metla|usisavač|smeće|pospremati|spremiti|očistiti|brisati",
+  "prljav|blato|mrlja|prljava|prljavo",
+  "kuhati|kuhinja|lonac|štednjak|kuhar|kuham",
   "sada|sad|odmah",
   "poslije|kasnije|onda|nakon",
   "prije|ranije",
   "kada|kad|vrijeme|sat",
+  "dan|jutro|podne|večer|noć|danas",
+  "raspored|kalendar|dan|tjedan|ponedjeljak|utorak|srijeda|četvrtak|petak|subota|nedjelja",
   "gdje|mjesto|gdje je",
   "u|unutra|unutar|u sredini",
   "na|na vrhu|gore|iznad",
   "ispod|dolje|na dnu|pod",
-  "pored|uz|kraj|blizu",
+  "pored|uz|blizu",
   "daleko|tamo",
   "lijevo|desno|strana",
-  "ispred|naprijed|iza|straga|nazad",
+  "ispred|naprijed|iza|nazad|straga",
   "sa|s|zajedno",
   "bez|nema",
   "crvena|plava|zelena|žuta|boja|boje"
@@ -1777,10 +1845,10 @@ function relatedFor(q){
   const nq=normWord(q), st=stemHr(nq), terms={}, shown=[], arasaac=[];
   if(nq.length>=2){
     SYN.forEach(function(g){
-      const hit=g.some(function(w){ return w.n===nq || (nq.length>=4 && (stemHr(w.n)===st || w.n.indexOf(nq)===0)); });
+      const hit=g.some(function(w){ return w.n===nq || (nq.length>=4 && ((st.length>=4 && stemHr(w.n)===st) || w.n.indexOf(nq)===0)); });
       if(!hit) return;
       g.forEach(function(w,i){ if(!terms[w.n]){ terms[w.n]=1; if(w.n!==nq) shown.push(w.raw); }
-        if(i<3 && arasaac.indexOf(w.raw)<0) arasaac.push(w.raw); });
+        if(i<5 && w.n!==nq && arasaac.indexOf(w.raw)<0) arasaac.push(w.raw); });
     });
   }
   return { nq:nq, stem:st, terms:terms, shown:shown, arasaac:arasaac };
@@ -1789,7 +1857,7 @@ function labelRelated(label, rel){
   const nl=normWord(label); if(!nl || !rel.nq) return false;
   if(rel.terms[nl]) return true;
   if(nl.split(/\s+/).some(function(p){ return rel.terms[p]; })) return true;
-  if(rel.nq.length>=4 && rel.stem.length>=3 && stemHr(nl)===rel.stem) return true;
+  if(rel.nq.length>=4 && rel.stem.length>=4 && stemHr(nl)===rel.stem) return true;
   return false;
 }
 function labelMatches(label, q, rel){
@@ -1809,7 +1877,7 @@ function usedPictos(){
       if(!c || !c.imgData || !c.imgType) return;
       const k=usedKey(c); if(seen[k]) return; seen[k]=1;
       let e=map[k];
-      if(!e) e=map[k]={ label:c.label||"", cat:c.cat||null, imgType:c.imgType, imgData:c.imgData, boards:0, last:0 };
+      if(!e) e=map[k]={ label:c.label||"", cat:c.cat||null, imgType:c.imgType, imgData:c.imgData, src:c.src||null, boards:0, last:0 };
       e.boards++; e.last=Math.max(e.last, b.modified||0);
     });
   });
@@ -1850,7 +1918,8 @@ function runSearch(q){
   addUsedSection(box, usedPictos().filter(function(u){ return labelMatches(u.label, q, rel); }), 8, " za „"+q+"”");
   if(res.words.length) addSection("Ugrađeni piktogrami", res.words);
   const direct={}; res.words.forEach(function(b){ direct[b.label]=1; });
-  const similar=BUILTIN.filter(function(b){ return !direct[b.label] && labelRelated(b.label, rel); });
+  const similar=BUILTIN.filter(function(b){ return !direct[b.label] && labelRelated(b.label, rel) &&
+    !(b.label==="kada" && !rel.terms["kad"]); });   // ugrađena „kada” je pitanje (vrijeme), ne kada za kupanje
   if(similar.length){
     addSection("Slične riječi", similar);
     const note=document.createElement("div"); note.className="lib-related";
@@ -1877,17 +1946,35 @@ function arasaacFetch(lang,term){
   return fetch(ARASAAC_API+"/"+lang+"/search/"+encodeURIComponent(term))
     .then(function(r){ if(r.status===404) return []; if(!r.ok) throw new Error("net"); return r.json(); });
 }
+/* ARASAAC traži svaku riječ zasebno, pa „tuširati se” vraća sve što ima „se”.
+   Zato se „se” ne šalje, a kod fraza ostaju samo sličice koje sadrže sve riječi. */
+function arasaacTerm(t){ return String(t).trim().replace(/\s+se$/i,""); }
+function matchesPhrase(it, term){
+  const need=normWord(term).split(/\s+/).map(stemHr);
+  return (it.keywords||[]).some(function(k){ const have=normWord(k.keyword||"").split(/\s+/); return need.every(function(n){ return have.some(function(h){ return h.indexOf(n)===0; }); }); });
+}
 const doSearch = debounce(function(q, extra){
   const box=$("#arasaacResults"); if(!box) return;
   const lang=$("#searchLang").value;
   const seq=++searchSeq;
   // slične riječi pretražujemo samo za hrvatski (rječnik je hrvatski)
-  const terms=[q].concat(lang==="hr" ? (extra||[]).filter(function(t){ return normWord(t)!==normWord(q); }).slice(0,3) : []);
+  const terms=[q].concat(lang==="hr" ? (extra||[]).filter(function(t){ return normWord(t)!==normWord(q); }).slice(0,5) : []);
+  const asked=terms.map(function(t){ return lang==="hr"?arasaacTerm(t):t; });
   box.innerHTML='<div class="loading"><div class="spin"></div>Tražim „'+esc(q)+'” …</div>';
-  Promise.all(terms.map(function(t,i){ return arasaacFetch(lang,t).catch(function(e){ if(i===0) throw e; return []; }); }))
+  Promise.all(asked.map(function(t,i){
+    if(asked.indexOf(t)!==i) return [];
+    return arasaacFetch(lang,t).catch(function(e){ if(i===0) throw e; return []; }).then(function(l){
+      if(!/\s/.test(t) || !l) return l;
+      const hit=l.filter(function(it){ return matchesPhrase(it,t); });
+      return i===0 ? hit.concat(l.filter(function(it){ return hit.indexOf(it)<0; })) : hit;
+    });
+  }))
     .then(function(lists){
       const seen={}, arr=[];
-      lists.forEach(function(l){ (l||[]).forEach(function(it){ if(it && it._id!=null && !seen[it._id]){ seen[it._id]=1; arr.push(it); } }); });
+      const add=function(it){ if(it && it._id!=null && !seen[it._id]){ seen[it._id]=1; arr.push(it); } };
+      (lists[0]||[]).forEach(add);
+      // srodne riječi naizmjence, da svaka dođe na red na prvoj stranici
+      const rest=lists.slice(1); for(let i=0;rest.some(function(l){ return l && i<l.length; });i++) rest.forEach(function(l){ if(l && l[i]) add(l[i]); });
       return arr;
     })
     .then(function(arr){
@@ -1924,13 +2011,17 @@ function blobToDataURL(blob){ return new Promise(function(res,rej){ const fr=new
 
 function addArasaacToBoard(opts){
   const t=targetCell();
-  placePictoData({ label:opts.label, cat:null, imgType:"url", imgData:ARASAAC_IMG(opts.id) }, t);
+  placePictoData({ label:opts.label, cat:null, imgType:"url", src:"arasaac", imgData:ARASAAC_IMG(opts.id) }, t);
   selIdx=t; selectCell(t);
   toast("Dodano: "+opts.label,"ok");
-  // pokušaj ugraditi sliku (data URL) kako bi ploča bila samostalna i izvoziva offline
-  fetch(ARASAAC_IMG(opts.id),{mode:"cors"}).then(function(r){ return r.blob(); }).then(blobToDataURL).then(function(durl){
-    const c=board.cells[t];
-    if(c && c.imgData===ARASAAC_IMG(opts.id)){ c.imgType="data"; c.imgData=durl; markDirty(); renderBoard(); if(selIdx===t) renderCellProps(); }
+  embedArasaac(ARASAAC_IMG(opts.id));
+}
+/* Ugradi sliku (data URL) kako bi ploča bila samostalna i izvoziva bez interneta */
+function embedArasaac(url){
+  fetch(url,{mode:"cors"}).then(function(r){ if(!r.ok) throw new Error("net"); return r.blob(); }).then(blobToDataURL).then(function(durl){
+    let hit=false;
+    board.cells.forEach(function(c){ if(c.imgData===url){ c.imgType="data"; c.imgData=durl; hit=true; } });
+    if(hit){ markDirty(); renderBoard(); renderCellProps(); }
   }).catch(function(){ /* ostaje URL — i dalje radi uz internet */ });
 }
 
@@ -2110,6 +2201,7 @@ async function renderToCanvas(scale){
       ctx.fillText(fitText(ctx,c.label,L.cw-2*lw-8), x+L.cw/2, labY);
     }
   }
+  if(needsCredit(board)){ ctx.fillStyle="#8b95a1"; ctx.font="400 7px Arial, sans-serif"; ctx.textAlign="left"; ctx.textBaseline="alphabetic"; ctx.fillText(CREDIT_TEXT, 30, L.H-10); }
   return cv;
 }
 
@@ -2151,6 +2243,7 @@ async function exportSVG(){
       }
       if(G.hasLab){ s+='<text x="'+(x+L.cw/2)+'" y="'+(G.labY+G.cLabSize*0.35)+'" font-family="Arial, sans-serif" font-weight="700" font-size="'+G.cLabSize+'" text-anchor="middle" fill="#23303d">'+esc(c.label)+'</text>\n'; }
     }
+    if(needsCredit(board)) s+='<text x="30" y="'+(L.H-10)+'" font-family="Arial, sans-serif" font-size="7" fill="#8b95a1">'+esc(CREDIT_TEXT)+'</text>\n';
     s+='</svg>\n';
     downloadBlob(new Blob([s],{type:"image/svg+xml"}), fileBase()+".svg");
     toast("SVG spremljen","ok");
@@ -2193,20 +2286,56 @@ function exportJSON(){
   downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}), fileBase()+".json");
   toast("Projekt izvezen","ok");
 }
+/* Uvezena datoteka je tuđi sadržaj: preuzimaju se samo poznata polja i ispravne vrijednosti,
+   a SVG se prikazuje isključivo kao slika, pa skripte iz datoteke ne mogu raditi. */
+const SAFE_IMG=/^data:image\/(png|jpe?g|gif|webp|bmp|avif|svg\+xml)[;,][^"'<>\s]*$/i;
+const SAFE_URL=/^https:\/\/static\.arasaac\.org\/[\w\-./]+$/;
+function cleanImportedBoard(raw){
+  if(!raw || typeof raw!=="object" || !Array.isArray(raw.cells)) throw new Error("format");
+  const int=function(v,min,max,def){ v=Math.round(Number(v)); return isFinite(v)?Math.max(min,Math.min(max,v)):def; };
+  const str=function(v,n){ return (typeof v==="string"||typeof v==="number")?String(v).slice(0,n):""; };
+  const color=function(v){ return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)?v:null; };
+  const pick=function(v,list,def){ return list.indexOf(v)>=0?v:def; };
+  const D=FALLBACK_DEFAULTS, rows=raw.rows>=1?int(raw.rows,1,14,0):0, cols=raw.cols>=1?int(raw.cols,1,12,0):0;
+  if(!rows || !cols || !raw.cells.length) throw new Error("format");
+  const cell=function(c){
+    const o=emptyCell(); if(!c || typeof c!=="object") return o;
+    o.label=str(c.label,60); o.cat=Object.prototype.hasOwnProperty.call(FITZ_DEFAULT,c.cat)?c.cat:null; o.color=color(c.color);
+    o.link=typeof c.link==="string"?c.link:null;
+    o.labSize=c.labSize?int(c.labSize,9,60,null):null; o.imgPos=normImgPos(c.imgPos);
+    if(c.src==="arasaac") o.src="arasaac";
+    const d=typeof c.imgData==="string"?c.imgData:"";
+    if(c.imgType==="svg" && d){
+      if(BUILTIN.some(function(b){ return b.svg===d; })){ o.imgType="svg"; o.imgData=d; }
+      else if(/^\s*<svg[\s>]/i.test(d)){ o.imgType="data"; o.imgData="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(d).replace(/'/g,"%27"); }
+    } else if(c.imgType==="data" && SAFE_IMG.test(d)){ o.imgType="data"; o.imgData=d; }
+    else if(c.imgType==="url" && SAFE_URL.test(d)){ o.imgType="url"; o.imgData=d; }
+    return o;
+  };
+  const cells=raw.cells.slice(0,rows*cols).map(cell); while(cells.length<rows*cols) cells.push(emptyCell());
+  const b={ id:uid(), name:str(raw.name,60)||"Uvezena ploča", created:Date.now(), modified:Date.now(), folderId:null, rows:rows, cols:cols, cells:cells,
+    cellW:int(raw.cellW,CELL_PX_MIN,CELL_PX_MAX,D.cellW), cellH:int(raw.cellH,CELL_PX_MIN,CELL_PX_MAX,D.cellH), gap:int(raw.gap,0,120,D.gap),
+    labelPos:pick(raw.labelPos,["bottom","top","none"],D.labelPos), labSize:int(raw.labSize,9,48,D.labSize), borderW:int(raw.borderW,0,8,D.borderW),
+    cellRad:int(raw.cellRad,0,28,D.cellRad), pageFmt:pick(raw.pageFmt,["fit","a4p","a4l","letterp","letterl"],D.pageFmt), showTitle:raw.showTitle!==false,
+    imgFill:int(raw.imgFill==null?D.imgFill:raw.imgFill,45,100,D.imgFill), borderMode:pick(raw.borderMode,["neutral","category","frame"],D.borderMode), autoCat:!!raw.autoCat, fillPage:!!raw.fillPage };
+  if(raw.stash && typeof raw.stash==="object"){ const st={}; Object.keys(raw.stash).forEach(function(k){ if(/^\d+,\d+$/.test(k)) st[k]=cell(raw.stash[k]); }); if(Object.keys(st).length) b.stash=st; }
+  return b;
+}
+function cleanFitz(raw){
+  const f=JSON.parse(JSON.stringify(FITZ_DEFAULT));
+  Object.keys(f).forEach(function(k){ const c=raw && raw[k] && raw[k].color; if(/^#[0-9a-f]{6}$/i.test(c)) f[k].color=c; });
+  return f;
+}
 function importJSON(file){
   const fr=new FileReader();
   fr.onload=function(){
     try{
       const d=JSON.parse(fr.result);
-      const b = d.board || d;
-      if(!b || !b.cells || !b.rows) throw new Error("format");
+      const b = cleanImportedBoard(d.board || d);
       const go=function(){
-        // novi ID ako ploča s tim ID-om već postoji — spremanje nikad ne smije tiho prepisati postojeću ploču
-        if(!b.id || store.boards[b.id]){ b.id=uid(); b.created=Date.now(); }
-        b.folderId=null;
         const dropped=stripForeignLinks(b);
         board=b; clearSelection(); dirty=true;
-        if(d.fitz) fitz=Object.assign(JSON.parse(JSON.stringify(FITZ_DEFAULT)), d.fitz);
+        if(d.fitz) fitz=cleanFitz(d.fitz);
         syncControls(); renderFkey(); renderBoard(); renderCellProps(); updateSaveState(); resetHistory();
         toast("Projekt učitan — spremi da ga zadržiš"+(dropped?" (uklonjeno nevažećih poveznica: "+dropped+")":""),"ok");
       };
@@ -2386,7 +2515,7 @@ function deleteBoard(id){
     persist(); renderBoardList();
     if(board && board.id!==id){ renderBoard(); if(selIdx!=null) renderCellProps(); }
     if(board && board.id===id){ const next=store.order.find(function(x){return store.boards[x];});
-      if(next){ openBoard(next,true); } else { board=newBoard(); clearSelection(); dirty=false; syncControls(); renderBoard(); renderCellProps(); resetHistory(); } }
+      if(next){ openBoard(next,true); } else { board=newBoard(); clearSelection(); dirty=false; syncControls(); renderBoard(); renderCellProps(); updateSaveState(); resetHistory(); } }
     toast("Ploča izbrisana"+(cleaned?" (uklonjeno poveznica: "+cleaned+")":""));
   });
 }
@@ -2449,7 +2578,6 @@ function setVal(id,v){ const e=$(id); if(e) e.textContent=v; }
 function syncControls(){
   $("#boardName").value=board.name||"";
   $("#inCols").value=board.cols; $("#inRows").value=board.rows;
-  syncCellSizeUI();
   $("#imgFill").value=(board.imgFill==null?86:board.imgFill); $("#imgFillNum").value=(board.imgFill==null?86:board.imgFill);
   $("#gapR").value=board.gap; setVal("#gapVal",board.gap);
   $("#labelPos").value=board.labelPos;
@@ -2460,64 +2588,112 @@ function syncControls(){
   $("#borderMode").value=board.borderMode||"neutral";
   $("#pageFmt").value=board.pageFmt;
   $("#showTitle").checked=!!board.showTitle;
-  $("#fillPage").checked=!!board.fillPage;
-  updateFillPageUI();
-  setVal("#colsVal",board.cols); setVal("#rowsVal",board.rows);
+  syncLayoutUI();
 }
-/* ---- Veličina polja: jedno mjesto za klizač, unos u cm i prikaz ---- */
+/* ---- Raspored: papir, dimenzije i broj polja na jednom mjestu ---- */
 const CELL_PX_MIN=60, CELL_PX_MAX=720;
-let effCell={w:null,h:null};   // stvarna veličina kad je uključeno „Popuni stranicu”
-function setCellSize(axis, px, fromTyping){
-  px=Math.round(Math.max(CELL_PX_MIN, Math.min(CELL_PX_MAX, px)));
+let effCell={w:null,h:null};   // stvarna veličina polja na stranici
+const CARD_PRESETS=[
+  [2.5,"mala sličica, npr. za traku"],
+  [4,"manja kartica"],
+  [5,"česta PECS kartica"],
+  [6.5,"veća PECS kartica"],
+  [7.5,"vizualni raspored"],
+  [9,"velika, npr. socijalna priča"]
+];
+const PAGE_GRIDS=[[1,2],[2,2],[2,3],[3,3],[3,4],[4,4],[4,5],[5,6],[6,8]];
+function buildLayoutPresets(){
+  let h='<option value="custom">Vlastite dimenzije</option><option value="fill">Popuni stranicu (moj broj polja)</option>';
+  h+='<optgroup label="Kartice za izrezivanje">'+CARD_PRESETS.map(function(p){ const t=String(p[0]).replace(".",","); return '<option value="c'+p[0]+'">'+t+' × '+t+' cm — '+p[1]+'</option>'; }).join("")+'</optgroup>';
+  h+='<optgroup label="Mreže preko cijele stranice">'+PAGE_GRIDS.map(function(g){ return '<option value="g'+g[0]+'x'+g[1]+'">'+g[0]+' × '+g[1]+' ('+(g[0]*g[1])+' polja)</option>'; }).join("")+'</optgroup>';
+  $("#layoutPreset").innerHTML=h;
+}
+function currentPreset(){
+  if(board.fillPage && isFixedPageFmt(board.pageFmt)){
+    return PAGE_GRIDS.some(function(g){ return g[0]===board.cols && g[1]===board.rows; }) ? "g"+board.cols+"x"+board.rows : "fill";
+  }
+  const c=CARD_PRESETS.find(function(p){ const px=pxFromCm(p[0]); return board.cellW===px && board.cellH===px; });
+  return c ? "c"+c[0] : "custom";
+}
+/* Koliko polja zadane veličine stane na stranicu (null = papir bez fiksne veličine) */
+function maxGridFor(w,h){
+  if(!isFixedPageFmt(board.pageFmt)) return null;
+  const a=pageAvail(), g=board.gap||0;
+  return { cols:Math.max(1,Math.min(12,Math.floor((a.w+g)/(w+g)))), rows:Math.max(1,Math.min(14,Math.floor((a.h+g)/(h+g)))) };
+}
+/* Promijeni mrežu, a da nijedna popunjena sličica ne nestane ako ima mjesta:
+   kad bi neka ispala s ploče, popunjena polja slažu se redom. */
+function setGridKeep(cols,rows){
+  const oc=board.cols, filled=board.cells.filter(cellHasContent);
+  const falls=board.cells.some(function(c,i){ return cellHasContent(c) && (i%oc>=cols || Math.floor(i/oc)>=rows); });
+  if(falls && filled.length<=cols*rows){
+    board.cols=cols; board.rows=rows;
+    board.cells=filled.concat(makeCells(cols*rows-filled.length)); clearSelection();
+    toast("Polja su složena redom u novi raspored");
+  } else if(cols!==board.cols || rows!==board.rows){
+    setGrid(cols,rows);
+    const vis=board.cells.filter(cellHasContent).length;
+    if(vis<filled.length) toast("Stane "+vis+" od "+filled.length+" sličica. Ostale se vrate kad povećaš broj polja.");
+  }
+}
+function afterLayoutChange(){
+  markDirty(); renderBoard(); syncControls(); renderCellProps(); renderFkey(); captureDefaults(); setTimeout(zoomFit,30);
+}
+function applyLayoutPreset(v){
+  if(v==="custom"){
+    if(board.fillPage && effCell.w){ board.cellW=clampCell(effCell.w); board.cellH=clampCell(effCell.h); $("#lockRatio").checked=(board.cellW===board.cellH); }
+    board.fillPage=false;
+  } else if(v==="fill"){
+    if(!isFixedPageFmt(board.pageFmt)) board.pageFmt="a4p";
+    board.fillPage=true;
+  } else if(v[0]==="c"){
+    board.fillPage=false; board.cellW=board.cellH=pxFromCm(+v.slice(1)); $("#lockRatio").checked=true;
+    const m=maxGridFor(board.cellW,board.cellH);
+    if(m){
+      const n=board.cells.filter(cellHasContent).length;
+      const cols=Math.min(board.cols,m.cols);
+      let c=cols; if(n>c*m.rows) c=m.cols;                       // treba li više stupaca da sve stane
+      setGridKeep(c, Math.min(m.rows, Math.max(board.rows, Math.ceil(n/c))));
+    }
+  } else {
+    const g=v.slice(1).split("x");
+    if(!isFixedPageFmt(board.pageFmt)) board.pageFmt="a4p";
+    board.fillPage=true; setGridKeep(+g[0],+g[1]);
+  }
+  afterLayoutChange();
+  if(v==="custom") $("#cellWNum").focus();
+}
+function clampCell(px){ return Math.round(Math.max(CELL_PX_MIN, Math.min(CELL_PX_MAX, px))); }
+function setCellSize(axis, px){
+  px=clampCell(px);
   if(axis==="w"){ board.cellW=px; if($("#lockRatio").checked) board.cellH=px; }
   else { board.cellH=px; if($("#lockRatio").checked) board.cellW=px; }
-  markDirty(); renderBoard(); captureDefaults();
-  syncCellSizeUI(fromTyping?axis:null);
+  markDirty(); renderBoard(); captureDefaults(); syncLayoutUI(axis);
 }
-function syncCellSizeUI(skipAxis){
-  const fixed=isFixedPageFmt(board.pageFmt);
-  const fill=!!board.fillPage && fixed;
+function syncLayoutUI(skipAxis){
+  if(!board || !$("#layoutPreset").options.length) return;
+  const fixed=isFixedPageFmt(board.pageFmt), fill=!!board.fillPage && fixed;
   const shrunk=fixed && !fill && effCell.mode==="shrunk";
-  const w=(fill&&effCell.w)?effCell.w:board.cellW, h=(fill&&effCell.h)?effCell.h:board.cellH;
-  $("#cellW").value=Math.min(CELL_PX_MAX,w); $("#cellH").value=Math.min(CELL_PX_MAX,h);
-  setVal("#cellWVal",w); setVal("#cellHVal",h);
-  if(shrunk){
-    setVal("#cellWCm","na stranici: "+cmText(effCell.w)); setVal("#cellHCm","na stranici: "+cmText(effCell.h));
-  } else {
-    setVal("#cellWCm",(fill?"automatski: ":"≈ ")+cmText(w)); setVal("#cellHCm",(fill?"automatski: ":"≈ ")+cmText(h));
-  }
-  if(skipAxis!=="w") $("#cellWNum").value=cmFromPx(w).toFixed(1);
-  if(skipAxis!=="h") $("#cellHNum").value=cmFromPx(h).toFixed(1);
-  const n=$("#cellShrinkNote");
-  if(n){
-    n.style.display=shrunk?"block":"none";
-    if(shrunk) n.innerHTML="Upisana veličina ne bi stala na stranicu, pa su polja <b>automatski smanjena na "+cmText(effCell.w)+" × "+cmText(effCell.h)+"</b> — ništa ne izlazi izvan papira.";
-  }
-}
-function updateFillPageUI(){
-  const fixed=isFixedPageFmt(board.pageFmt);
-  $("#fillPage").disabled=!fixed;
-  $("#fillPageRow").style.opacity=fixed?"1":".45";
-  $("#fillPageHint").style.display=(fixed&&board.fillPage)?"block":"none";
-  const active=fixed&&board.fillPage;
-  [$("#cellW"),$("#cellH"),$("#cellWNum"),$("#cellHNum")].forEach(function(el){ el.disabled=active; });
-  syncCellSizeUI();
-  const note=$("#cellSizeFillNote");
-  if(note) note.style.display=active?"block":"none";
-}
-function fitPageNow(){
-  if(!isFixedPageFmt(board.pageFmt)){ board.pageFmt="a4p"; $("#pageFmt").value="a4p"; }
-  board.fillPage=true; $("#fillPage").checked=true;
-  markDirty(); updateFillPageUI(); renderBoard(); captureDefaults();
-  setTimeout(zoomFit,30);
-  toast("Razmještaj popravljen — sve staje na stranicu","ok");
+  const w=effCell.w||board.cellW, h=effCell.h||board.cellH, size=cmText(w).replace(" cm","")+" × "+cmText(h);
+  $("#layoutPreset").value=currentPreset();
+  $("#cellSizeRow").style.display=fill?"none":"block";
+  if(skipAxis!=="w") $("#cellWNum").value=cmFromPx(board.cellW).toFixed(1);
+  if(skipAxis!=="h") $("#cellHNum").value=cmFromPx(board.cellH).toFixed(1);
+  const m=fill?null:maxGridFor(board.cellW,board.cellH), n=board.cols*board.rows;
+  const info=$("#layoutInfo"), b=$("#btnMaxGrid"); info.classList.toggle("warn",shrunk);
+  if(shrunk) info.innerHTML="<b>Ne stane u toj veličini</b>, pa su polja smanjena na "+size+". Za punu veličinu: najviše "+m.cols+" × "+m.rows+".";
+  else info.innerHTML="<b>"+board.cols+" × "+board.rows+" = "+n+" polja</b>, svako "+size+(m?"<br>Na stranicu stane najviše "+m.cols+" × "+m.rows+".":"");
+  const more=m && (m.cols!==board.cols || m.rows!==board.rows);
+  b.style.display=more?"":"none";
+  if(more) b.textContent="Složi "+m.cols+" × "+m.rows+" u punoj veličini";
+  setVal("#perPage", board.cols+" × "+board.rows+" · "+size);
 }
 function setGrid(cols, rows){
   cols=Math.max(1,Math.min(12,cols|0)); rows=Math.max(1,Math.min(14,rows|0));
   if(cols===board.cols && rows===board.rows){ $("#inCols").value=cols; $("#inRows").value=rows; return; }
   const oc=board.cols, or=board.rows;
   board.cols=cols; board.rows=rows; resizeCells(oc,or);
-  $("#inCols").value=cols; $("#inRows").value=rows; setVal("#colsVal",cols); setVal("#rowsVal",rows);
+  $("#inCols").value=cols; $("#inRows").value=rows;
   markDirty(); renderBoard(); renderCellProps(); renderFkey();
 }
 function setCols(n){ setGrid(n, board.rows); }
@@ -2569,17 +2745,6 @@ function newBoardAction(){
     syncControls(); renderBoard(); renderCellProps(); switchTab("lib"); switchRTab("cell"); updateSaveState(); resetHistory(); toast("Nova ploča"); };
   if(dirty){ confirmDlg("Stvoriti novu ploču?","Trenutna ploča ima nespremljene promjene koje će biti izgubljene.","Stvori novu",true).then(function(ok){ if(ok) go(); }); }
   else go();
-}
-
-const GRID_PRESETS=[[2,2],[3,2],[3,3],[4,3],[4,4],[5,4],[6,5],[8,6]];
-function renderPresets(){
-  const wrap=$("#gridPresets"); wrap.innerHTML="";
-  GRID_PRESETS.forEach(function(p){
-    const b=document.createElement("button"); b.className="btn sm"; b.style.padding="5px 9px";
-    b.textContent=p[0]+"×"+p[1];
-    b.onclick=function(){ setGrid(p[0], p[1]); syncControls(); };
-    wrap.appendChild(b);
-  });
 }
 
 /* ============================================================
@@ -2691,8 +2856,8 @@ function importSharedBoard(file){
   fr.onload=function(){
     try{
       const d=JSON.parse(fr.result);
-      const b=d.board||d; if(!b||!b.cells||!b.rows) throw new Error("format");
-      const author=(d.author&&String(d.author).trim())||"Nepoznat autor";
+      const b=cleanImportedBoard(d.board||d);
+      const author=(d.author&&String(d.author).trim().slice(0,60))||"Nepoznat autor";
       const name=(b.name||"Ploča bez naziva");
       store.userTemplates.unshift({ id:uid(), name:name, author:author, board:b, created:Date.now(), shared:true });
       persist();
@@ -3020,10 +3185,7 @@ function wireEvents(){
   shImp.addEventListener("change",function(e){ if(e.target.files[0]) importSharedBoard(e.target.files[0]); e.target.value=""; });
 
   // canvas toolbar — layout steppers
-  $("#colMinus").onclick=function(){ setCols(board.cols-1); };
-  $("#colPlus").onclick=function(){ setCols(board.cols+1); };
-  $("#rowMinus").onclick=function(){ setRows(board.rows-1); };
-  $("#rowPlus").onclick=function(){ setRows(board.rows+1); };
+  $("#btnLayout").onclick=function(){ switchRTab("board"); };
   $("#btnArrange").onclick=arrangeCompact;
   $("#btnClearAll").onclick=clearAllCells;
   $("#zoomIn").onclick=function(){ zoom=Math.min(2,zoom+0.1); applyZoom(); };
@@ -3047,12 +3209,12 @@ function wireEvents(){
   };
   gridInput($("#inCols"),setCols);
   gridInput($("#inRows"),setRows);
-  $("#cellW").addEventListener("input",function(e){ setCellSize("w", +e.target.value); });
-  $("#cellH").addEventListener("input",function(e){ setCellSize("h", +e.target.value); });
-  $("#cellWNum").addEventListener("input",function(e){ const v=parseFloat(String(e.target.value).replace(",",".")); if(!isNaN(v)) setCellSize("w", pxFromCm(v), true); });
-  $("#cellHNum").addEventListener("input",function(e){ const v=parseFloat(String(e.target.value).replace(",",".")); if(!isNaN(v)) setCellSize("h", pxFromCm(v), true); });
-  $("#cellWNum").addEventListener("blur",function(){ syncCellSizeUI(); });
-  $("#cellHNum").addEventListener("blur",function(){ syncCellSizeUI(); });
+  $("#cellWNum").addEventListener("input",function(e){ const v=parseFloat(String(e.target.value).replace(",",".")); if(!isNaN(v)) setCellSize("w", pxFromCm(v)); });
+  $("#cellHNum").addEventListener("input",function(e){ const v=parseFloat(String(e.target.value).replace(",",".")); if(!isNaN(v)) setCellSize("h", pxFromCm(v)); });
+  $("#cellWNum").addEventListener("blur",function(){ syncLayoutUI(); });
+  $("#cellHNum").addEventListener("blur",function(){ syncLayoutUI(); });
+  $("#layoutPreset").addEventListener("change",function(e){ applyLayoutPreset(e.target.value); });
+  $("#btnMaxGrid").onclick=function(){ const m=maxGridFor(board.cellW,board.cellH); if(m){ setGridKeep(m.cols,m.rows); afterLayoutChange(); } };
   $("#imgFill").addEventListener("input",function(e){ board.imgFill=+e.target.value; $("#imgFillNum").value=board.imgFill; markDirty(); renderBoard(); captureDefaults(); });
   $("#imgFillNum").addEventListener("input",function(e){
     let v=Math.round(+e.target.value); if(isNaN(v)) return;
@@ -3072,26 +3234,14 @@ function wireEvents(){
     captureDefaults();
   });
   $("#btnTemplatesTop").onclick=openTemplates;
-  $("#lockRatio").addEventListener("change",function(e){ if(e.target.checked){ board.cellH=board.cellW; $("#cellH").value=board.cellH; setVal("#cellHVal",board.cellH); markDirty(); renderBoard(); } });
+  $("#lockRatio").addEventListener("change",function(e){ if(e.target.checked){ board.cellH=board.cellW; markDirty(); renderBoard(); captureDefaults(); } });
   $("#gapR").addEventListener("input",function(e){ board.gap=+e.target.value; setVal("#gapVal",board.gap); markDirty(); renderBoard(); captureDefaults(); });
   $("#labelPos").addEventListener("change",function(e){ board.labelPos=e.target.value; markDirty(); renderBoard(); captureDefaults(); });
   $("#labSize").addEventListener("input",function(e){ board.labSize=+e.target.value; setVal("#labSizeVal",board.labSize); markDirty(); renderBoard(); captureDefaults(); });
   $("#borderW").addEventListener("input",function(e){ board.borderW=+e.target.value; setVal("#borderWVal",board.borderW); markDirty(); renderBoard(); captureDefaults(); });
   $("#cellRad").addEventListener("input",function(e){ board.cellRad=+e.target.value; setVal("#cellRadVal",board.cellRad); markDirty(); renderBoard(); captureDefaults(); });
-  $("#pageFmt").addEventListener("change",function(e){ board.pageFmt=e.target.value; if(!isFixedPageFmt(board.pageFmt)) board.fillPage=false; markDirty(); updateFillPageUI(); renderBoard(); setTimeout(zoomFit,30); captureDefaults(); });
+  $("#pageFmt").addEventListener("change",function(e){ board.pageFmt=e.target.value; if(!isFixedPageFmt(board.pageFmt)) board.fillPage=false; afterLayoutChange(); });
   $("#showTitle").addEventListener("change",function(e){ board.showTitle=e.target.checked; markDirty(); renderBoard(); captureDefaults(); });
-  $("#fillPage").addEventListener("change",function(e){
-    if(!e.target.checked && effCell.w && effCell.h){ board.cellW=Math.min(CELL_PX_MAX,effCell.w); board.cellH=Math.min(CELL_PX_MAX,effCell.h); $("#lockRatio").checked=(board.cellW===board.cellH); }
-    board.fillPage=e.target.checked; markDirty(); updateFillPageUI(); renderBoard(); setTimeout(zoomFit,30); captureDefaults(); });
-  $("#btnFitPage").addEventListener("click",fitPageNow);
-  $("#btnUnlockCellSize").addEventListener("click",function(){
-    // zadrži trenutnu stvarnu veličinu kao polaznu točku za ručno podešavanje
-    if(effCell.w && effCell.h){ board.cellW=Math.min(CELL_PX_MAX,effCell.w); board.cellH=Math.min(CELL_PX_MAX,effCell.h); $("#lockRatio").checked=(board.cellW===board.cellH); }
-    board.fillPage=false; $("#fillPage").checked=false;
-    markDirty(); updateFillPageUI(); renderBoard(); captureDefaults();
-    toast("Veličina polja otključana","ok");
-  });
-
   // cell props
   $("#cellLabel").addEventListener("input",function(e){ if(selIdx==null) return; const c=board.cells[selIdx]; c.label=e.target.value; $("#cpLab").textContent=e.target.value||"—"; if(maybeAutoCat(c)){ $("#cellCat").value=c.cat||""; const bg=c.color||(c.cat&&fitz[c.cat]?fitz[c.cat].color:"#fff"); $("#cellPreview").style.setProperty("--prev-bg",bg); $("#cellColorCustom").value=toHex(bg); } markDirty(); renderBoard(); });
   $("#cellCat").addEventListener("change",function(e){ if(selIdx==null) return; const c=board.cells[selIdx]; c.cat=e.target.value||null; if(c.cat&&fitz[c.cat]) c.color=fitz[c.cat].color; markDirty(); renderBoard(); renderCellProps(); });
@@ -3142,7 +3292,7 @@ function wireEvents(){
   });
 
   // pomak na promjenu veličine prozora
-  window.addEventListener("beforeunload",function(e){ if(dirty){ e.preventDefault(); e.returnValue=""; } });
+  window.addEventListener("beforeunload",function(e){ if(window.pricajmo){ writeDraft(); return; } if(dirty){ e.preventDefault(); e.returnValue=""; } });
 }
 
 /* ============================================================
@@ -3154,7 +3304,7 @@ function init(){
   buildCellCatOptions();
   renderCatChips();
   renderBuiltin();
-  renderPresets();
+  buildLayoutPresets();
   renderFkey();
   wireEvents();
   const firstId = store.order.find(function(id){return store.boards[id];});
@@ -3165,6 +3315,7 @@ function init(){
   resetHistory();
   setupInstall();
   setTimeout(zoomFit,40);
+  offerDraft();
 }
 init();
 
@@ -3222,6 +3373,7 @@ function buildPrintPage(b){
     grid.appendChild(cell);
   });
   page.appendChild(grid);
+  if(needsCredit(b)){ const cr=creditEl(); cr.style.bottom="auto"; cr.style.top=(Math.round(H)-17)+"px"; page.style.height=(Math.round(H)-2)+"px"; page.appendChild(cr); }
   return page;
 }
 function openMultiPrint(){
