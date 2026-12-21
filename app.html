@@ -130,6 +130,9 @@
   #libResults,.side.left .tab-body{overflow-x:hidden}
   .lib-sechd{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:2px 0 8px}
   .lib-sechd + .picto-grid{margin-bottom:14px}
+  details.lib-builtin{border:1px solid var(--line);border-radius:10px;padding:0 10px;margin:0 0 14px}
+  details.lib-builtin>summary{cursor:pointer;padding:9px 0;font-size:12.5px;font-weight:600;color:var(--ink)}
+  details.lib-builtin>summary span{color:var(--muted);font-weight:500}
   .lib-size{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;font-size:11px;color:var(--muted)}
   .lib-size button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 8px;font:inherit;font-size:11px;color:var(--muted);cursor:pointer}
   .lib-size button.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-d);font-weight:700}
@@ -271,7 +274,7 @@
   .credit{position:absolute;left:30px;bottom:9px;font-size:7px;line-height:1;color:#8b95a1;font-weight:400;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .ub-nav button svg,.ub-actions button svg{width:20px;height:20px;flex-shrink:0}
   /* Uži zasloni: gumbi u gornjoj traci ostaju vidljivi, samo kraći */
-  @media (max-width:1380px){
+  @media (max-width:1500px){
     .topbar{gap:8px;padding:10px 12px}
     .brand small{display:none}
     .board-name input{min-width:120px;width:150px}
@@ -404,6 +407,7 @@
     <span class="save-state edit-only" id="saveState">Nije spremljeno</span>
     <div class="spacer"></div>
     <div class="top-actions">
+      <button class="btn ghost sm" id="btnLang" title="English / Hrvatski" style="font-weight:700;font-size:12px"></button>
       <button class="btn ghost sm" id="btnInfo" title="O aplikaciji i piktogramima">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.2" stroke-linecap="round"/></svg>
       </button>
@@ -797,21 +801,531 @@
 <script>
 "use strict";
 /* ============================================================
+   JEZIK SUČELJA (hrvatski / engleski)
+   Hrvatski tekst u kodu ujedno je ključ; T() ga za engleski zamijeni iz rječnika EN.
+   Novi tekst: napiši ga kao T("…") i dodaj prijevod u EN.
+   ============================================================ */
+const EN = {
+ "komunikacijske ploče i piktogrami": "communication boards and pictograms",
+ "Nije spremljeno": "Not saved",
+ "Komunikacija": "Communicate",
+ "Instaliraj": "Install",
+ "Predlošci": "Templates",
+ "Nova": "New",
+ "Izbriši": "Delete",
+ "Spremi": "Save",
+ "Spremi promjene": "Save changes",
+ "prebriši postojeću ploču": "overwrite the existing board",
+ "Spremi kao novu ploču…": "Save as a new board…",
+ "izvorna ploča ostaje nepromijenjena": "the original board stays unchanged",
+ "Spremi kao predložak…": "Save as a template…",
+ "za izradu budućih ploča": "for making future boards",
+ "Izvoz": "Export",
+ "Izvezi cijelu ploču": "Export the whole board",
+ "Ispis / PDF": "Print / PDF",
+ "Slika (PNG)": "Image (PNG)",
+ "Vektor (SVG)": "Vector (SVG)",
+ "Više ploča odjednom": "Several boards at once",
+ "Ispis više ploča u PDF…": "Print several boards to PDF…",
+ "Spremi ovu ploču kao predložak…": "Save this board as a template…",
+ "Dijeljenje ploča": "Sharing boards",
+ "Izvezi ploču za dijeljenje…": "Export board for sharing…",
+ "Učitaj ploču drugog korisnika…": "Load another user's board…",
+ "Datoteka projekta": "Project file",
+ "Izvoz projekta (.json)": "Export project (.json)",
+ "Uvoz projekta (.json)": "Import project (.json)",
+ "Piktogrami": "Pictograms",
+ "Spremljene ploče": "Saved boards",
+ "Jezik pretrage:": "Search language:",
+ "Hrvatski": "Croatian",
+ "Engleski": "English",
+ "Njemački": "German",
+ "Španjolski": "Spanish",
+ "Talijanski": "Italian",
+ "Francuski": "French",
+ "Veličina sličica:": "Picture size:",
+ "Mala": "Small",
+ "Srednja": "Medium",
+ "Velika": "Large",
+ "Vlastiti piktogram": "Your own pictogram",
+ "Učitaj vlastitu sliku": "Upload your own image",
+ "PNG · JPG · SVG (klik ili povuci)": "PNG · JPG · SVG (click or drag)",
+ "Stvori novu ploču": "Create a new board",
+ "Nova iz predloška…": "New from template…",
+ "Izradio: Tomislav Vitković, mag. rehab. educ.": "Created by: Tomislav Vitković, mag. rehab. educ.",
+ "Piktogrami: Sergio Palao / ARASAAC (arasaac.org), CC BY-NC-SA, © Vlada Aragonije (Španjolska)": "Pictograms: Sergio Palao / ARASAAC (arasaac.org), CC BY-NC-SA, © Government of Aragon (Spain)",
+ "Obriši zadnje": "Delete last",
+ "Očisti": "Clear",
+ "Raspored i dimenzije": "Layout and size",
+ "Poravnaj": "Arrange",
+ "Isprazni": "Clear",
+ "Nova ploča": "New board",
+ "Polje": "Cell",
+ "Ploča": "Board",
+ "Boje": "Colours",
+ "Odaberi polje na ploči da urediš": "Select a cell on the board to edit its",
+ "natpis, sličicu i boju pozadine.": "label, picture and background colour.",
+ "Natpis": "Label",
+ "Kategorija (Fitzgeraldov ključ)": "Category (Fitzgerald Key)",
+ "Poveži s pločom": "Link to a board",
+ "(otvara se u načinu Komunikacija)": "(opens in Communicate mode)",
+ "Veličina slova ovog polja": "Text size in this cell",
+ "Boja pozadine": "Background colour",
+ "Prilagođena boja": "Custom colour",
+ "Izvezi polje": "Export cell",
+ "Odabrano": "Selected",
+ "polja": "cells",
+ "Boja pozadine — sva odabrana": "Background colour — all selected",
+ "Kategorija — sva odabrana": "Category — all selected",
+ "Poništi odabir": "Deselect",
+ "Isprazni odabrana": "Clear selected",
+ "Ctrl/Cmd + klik": "Ctrl/Cmd + click",
+ "dodaje polje u odabir ·": "adds a cell to the selection ·",
+ "Shift + klik": "Shift + click",
+ "odabire raspon.": "selects a range.",
+ "Dimenzije": "Size",
+ "Papir": "Paper",
+ "A4 — uspravno": "A4 — portrait",
+ "A4 — položeno": "A4 — landscape",
+ "Letter — uspravno": "Letter — portrait",
+ "Letter — položeno": "Letter — landscape",
+ "Prilagodi sadržaju": "Fit to content",
+ "Stupci": "Columns",
+ "Redovi": "Rows",
+ "Širina polja (cm)": "Cell width (cm)",
+ "Visina polja (cm)": "Cell height (cm)",
+ "Kvadratna polja": "Square cells",
+ "Razmak između polja": "Space between cells",
+ "Naslov ploče na stranici": "Board title on the page",
+ "Izgled polja": "Cell appearance",
+ "sličica, natpisi, rub i bojanje": "picture, labels, border and colouring",
+ "Veličina sličice u polju": "Picture size in the cell",
+ "Manja sličica = više bijelog prostora i jasniji natpis.": "Smaller picture = more white space and a clearer label.",
+ "Natpisi": "Labels",
+ "Natpis ispod sličice": "Label below the picture",
+ "Natpis iznad sličice": "Label above the picture",
+ "Bez natpisa": "No label",
+ "Veličina slova": "Text size",
+ "Automatski prepoznaj vrstu riječi": "Detect the word type automatically",
+ "Kad upišeš natpis, boja se postavlja po Fitzgeraldovu ključu": "When you type a label, the colour is set according to the Fitzgerald Key",
+ "Rub polja": "Cell border",
+ "Debljina": "Thickness",
+ "Zaobljenost": "Roundness",
+ "Bojanje po kategoriji": "Colouring by category",
+ "Bez bojanja (siva ivica)": "No colouring (grey border)",
+ "Cijela pozadina polja": "Whole cell background",
+ "Samo okvir slike (bijela pozadina)": "Picture frame only (white background)",
+ "Fitzgeraldov ključ": "Fitzgerald Key",
+ "— boje pozadine prema vrsti riječi. Klikni kvadratić boje da je promijeniš. Mekani tonovi pomažu razlikovanje, a da ne ometaju sličicu.": "— background colours by word type. Click a colour square to change it. Soft tones help to tell words apart without distracting from the picture.",
+ "Kategorije i boje": "Categories and colours",
+ "Oboji sva polja po kategorijama": "Colour all cells by category",
+ "Primjenjuje boju kategorije na svako polje": "Applies the category colour to every cell",
+ "Vrati zadane boje": "Restore default colours",
+ "Pretpregled ispisa": "Print preview",
+ "Ovo je vjeran prikaz onoga što će se ispisati. Sustavski dijalog ispisa otvara se sljedeći.": "This is exactly what will be printed. The system print dialog opens next.",
+ "Odustani": "Cancel",
+ "Potvrda": "Confirmation",
+ "Jeste li sigurni?": "Are you sure?",
+ "Potvrdi": "Confirm",
+ "O aplikaciji pričAjmo": "About pričAjmo",
+ "pričAjmo je editor za izradu komunikacijskih ploča i piktograma za potpomognutu komunikaciju (AAC). Nadahnut alatima poput Boardmakera, Grid-a, Symbotalka i C-Boarda.": "pričAjmo is an editor for making communication boards and pictograms for augmentative and alternative communication (AAC). Inspired by tools such as Boardmaker, Grid, Symbotalk and Cboard.",
+ "Knjižnica piktograma": "Pictogram library",
+ "Ugrađeni set": "Built-in set",
+ "— izvorni piktogrami osnovnog rječnika (rade bez interneta), razvrstani po Fitzgeraldovu ključu.": "— original core-vocabulary pictograms (work offline), sorted by the Fitzgerald Key.",
+ "— pretraga preko 13.000 profesionalnih piktograma izravno u aplikaciji (potreban internet za pretragu).": "— search more than 13,000 professional pictograms directly in the app (searching needs an internet connection).",
+ "Vlastite slike": "Your own images",
+ "— učitaj fotografije ili simbole s računala.": "— upload photos or symbols from your computer.",
+ "Mogućnosti": "Features",
+ "Dimenzioniranje polja i broj polja po stranici.": "Cell size and number of cells per page.",
+ "Raspodjela unutar ploče (povlačenje, poravnavanje).": "Arranging the board (dragging, aligning).",
+ "Bojanje pozadine mekim tonovima po Fitzgeraldovu ključu.": "Soft background colours based on the Fitzgerald Key.",
+ "Pohrana ploča i naknadno uređivanje.": "Saving boards and editing them later.",
+ "Izvoz: PDF/ispis, PNG, SVG i .json projekt.": "Export: PDF/print, PNG, SVG and .json project.",
+ "Autorska prava i licence": "Copyright and licences",
+ "Aplikacija je": "The app is",
+ "besplatna": "free of charge",
+ "i takva ostaje. Ako želiš podržati razvoj, možeš autora počastiti kavom — klikni gumb ☕ u gornjoj traci.": "and will stay that way. If you would like to support its development, you can buy the author a coffee — click the ☕ button in the top bar.",
+ "piktografski simboli vlasništvo su Vlade Aragona (Gobierno de Aragón), autor Sergio Palao, objavljeni pod licencom Creative Commons BY-NC-SA. Pri korištenju navedite autorstvo. Više: arasaac.org": "the pictographic symbols are the property of the Government of Aragon (Gobierno de Aragón), created by Sergio Palao and published under the Creative Commons BY-NC-SA licence. Please credit the author when using them. More: arasaac.org",
+ "(Picture Communication Symbols) zaštićeni su simboli tvrtke Tobii Dynavox i": "(Picture Communication Symbols) are protected symbols of Tobii Dynavox and are",
+ "nisu": "not",
+ "uključeni u ovu aplikaciju iz pravnih razloga. Za PCS koristite službeni Boardmaker.": "included in this app for legal reasons. For PCS, please use the official Boardmaker.",
+ "Ugrađeni piktogrami ove aplikacije su izvorni i slobodni za uporabu.": "The built-in pictograms of this app are original and free to use.",
+ "Izradio:": "Created by:",
+ "Povratne informacije": "Feedback",
+ "U redu": "OK",
+ "Naziv ploče": "Board name",
+ "O aplikaciji i piktogramima": "About the app and pictograms",
+ "Počasti autora kavom (donacija)": "Buy the author a coffee (donation)",
+ "Pošalji povratne informacije": "Send feedback",
+ "Prebaci između uređivanja i komunikacije": "Switch between editing and communicating",
+ "Instaliraj aplikaciju na uređaj": "Install the app on this device",
+ "Izbriši trenutnu ploču": "Delete the current board",
+ "Spremi (Ctrl+S) — klik za više mogućnosti": "Save (Ctrl+S) — click for more options",
+ "Izvoz i ispis": "Export and print",
+ "Traži riječ ili kategoriju (npr. pored, prijedlozi)…": "Search a word or category (e.g. next to, verbs)…",
+ "Natrag": "Back",
+ "Početna ploča": "Home board",
+ "Očisti poruku": "Clear the message",
+ "Papir, dimenzije i broj polja": "Paper, size and number of cells",
+ "Poništi (Ctrl+Z)": "Undo (Ctrl+Z)",
+ "Ponovi (Ctrl+Shift+Z)": "Redo (Ctrl+Shift+Z)",
+ "Poravnaj popunjena polja redom": "Arrange the filled cells in order",
+ "Isprazni sva polja": "Clear all cells",
+ "Smanji prikaz": "Zoom out",
+ "Povećaj prikaz": "Zoom in",
+ "Prilagodi prikaz": "Fit to window",
+ "npr. voda": "e.g. water",
+ "Vrati na zajedničku veličinu ploče": "Reset to the board's common size",
+ "Zatvori": "Close",
+ "Osobe / zamjenice": "People / pronouns",
+ "Glagoli / radnje": "Verbs / actions",
+ "Opisne riječi": "Describing words",
+ "Imenice / stvari": "Nouns / things",
+ "Društvene riječi": "Social words",
+ "Pitanja": "Questions",
+ "Mjesto / prijedlozi": "Place / prepositions",
+ "Vrijeme / prilozi": "Time / adverbs",
+ "Ostalo / članovi": "Other / determiners",
+ "Negacija": "Negation",
+ "polje je privremeno skriveno": "cell is temporarily hidden",
+ "polja su privremeno skrivena": "cells are temporarily hidden",
+ "— povećaj ploču da se vrate.": "— enlarge the board to bring them back.",
+ "Vraćeno skrivenih polja:": "Hidden cells restored:",
+ "Spremanje nije uspjelo — moguće je da je prostor preglednika pun.": "Saving failed — the storage space may be full.",
+ "Nastavi gdje si stao?": "Continue where you left off?",
+ "Aplikacija je zatvorena prije spremanja ploče „": "The app was closed before saving the board “",
+ "” (zadnja izmjena": "” (last change",
+ "Nastavi": "Continue",
+ "Odbaci izmjene": "Discard changes",
+ "Vraćen nespremljeni rad — spremi ga da ga zadržiš": "Unsaved work restored — save it to keep it",
+ "Nespremljene promjene": "Unsaved changes",
+ "Spremljeno": "Saved",
+ "Ploča spremljena": "Board saved",
+ "(kopija)": "(copy)",
+ "(kopija": "(copy",
+ "Spremi kao novu ploču": "Save as a new board",
+ "Naziv nove ploče": "Name of the new board",
+ "Spremi kao novu": "Save as new",
+ "Spremljeno kao nova ploča: „": "Saved as a new board: “",
+ "” — izvorna ploča je nepromijenjena": "” — the original board is unchanged",
+ "Ploča spremljena: „": "Board saved: “",
+ "prebriši „": "overwrite “",
+ "ploču": "board",
+ "Spremi ploču": "Save board",
+ "nova ploča — sprema se prvi put": "new board — saved for the first time",
+ "Piktogrami: Sergio Palao / ARASAAC (arasaac.org), CC BY-NC-SA, © Vlada Aragonije": "Pictograms: Sergio Palao / ARASAAC (arasaac.org), CC BY-NC-SA, © Government of Aragon",
+ "Isprazni polje": "Clear cell",
+ "Vodi na drugu ploču": "Leads to another board",
+ "Uđi u način Komunikacija?": "Enter Communicate mode?",
+ "Trenutnu ploču treba spremiti prije ulaska. Spremiti sada?": "The current board has to be saved first. Save it now?",
+ "Spremi i nastavi": "Save and continue",
+ "Uređivanje": "Edit",
+ "Natrag na uređivanje": "Back to editing",
+ "Prebaci u način Komunikacija (pregled i navigacija)": "Switch to Communicate mode (view and navigate)",
+ "Povezana ploča nije pronađena.": "The linked board was not found.",
+ "Dodirni polja za slaganje poruke…": "Tap cells to build a message…",
+ "bez sličice": "no picture",
+ "(bez poveznice)": "(no link)",
+ "Namjesti sličicu u kvadratu": "Position the picture in the square",
+ "Povuci sličicu mišem da je pomakneš. Kotačić miša ili klizač je povećava/smanjuje.": "Drag the picture to move it. The mouse wheel or the slider makes it larger or smaller.",
+ "Zeleni okvir = kvadrat sličice u polju — sličica ne može izaći preko njega.": "Green frame = the picture area in the cell — the picture cannot go outside it.",
+ "Veličina": "Size",
+ "Prilagodi okviru": "Fit to frame",
+ "Gotovo": "Done",
+ "Cijela sličica u sredini kvadrata": "Whole picture centred in the square",
+ "Osobe": "People",
+ "Glagoli": "Verbs",
+ "Imenice": "Nouns",
+ "Društvene": "Social",
+ "Prijedlozi i mjesto": "Prepositions and place",
+ "Prilozi": "Adverbs",
+ "Veznici i ostalo": "Conjunctions and other",
+ "Sve": "All",
+ "Preuzmi piktogram": "Download pictogram",
+ "Piktogram spremljen": "Pictogram saved",
+ "Preuzimanje nije uspjelo": "Download failed",
+ "Dodano:": "Added:",
+ "Korišteno na": "Used on",
+ "ploča": "boards",
+ "piktogram": "pictogram",
+ "Ugrađeni piktogrami": "Built-in pictograms",
+ "Već korišteno na tvojim pločama": "Already used on your boards",
+ "(bez natpisa)": "(no label)",
+ "Prikaži manje": "Show less",
+ "Prikaži sve korištene (": "Show all used (",
+ "za „": "for “",
+ "Traženo": "Matches",
+ "Slične riječi": "Similar words",
+ "Prikazano jer je slično riječi „": "Shown because it is similar to “",
+ "Kategorija:": "Category:",
+ "Upiši barem 2 slova za pretragu ARASAAC baze.": "Type at least 2 letters to search ARASAAC.",
+ "Tražim „": "Searching for “",
+ "ARASAAC: nema rezultata za „": "ARASAAC: no results for “",
+ "Nema rezultata za „": "No results for “",
+ "Pokušaj drugu riječ ili promijeni jezik pretrage.": "Try another word or change the search language.",
+ "ARASAAC rezultati (": "ARASAAC results (",
+ "Uključene i slične riječi:": "Similar words included:",
+ "Prikaži još (": "Show more (",
+ "ARASAAC pretraga nije dostupna (nema interneta) — ugrađeni piktogrami prikazani su iznad.": "ARASAAC search is not available (no internet) — built-in pictograms are shown above.",
+ "Pretraga nije uspjela.": "The search failed.",
+ "Provjeri internetsku vezu — ARASAAC pretraga zahtijeva internet.": "Check your internet connection — ARASAAC search needs the internet.",
+ "Ugrađeni piktogrami i dalje rade.": "The built-in pictograms still work.",
+ "Odaberi slikovnu datoteku.": "Choose an image file.",
+ "Učitavanje slike nije uspjelo.": "The image could not be loaded.",
+ "Učitavam sliku…": "Loading image…",
+ "Pripremam PNG…": "Preparing PNG…",
+ "Neke slike (ARASAAC) blokirane su za izvoz. Koristi Ispis/PDF ili spremi ploču pa pokušaj ponovno.": "Some images (ARASAAC) are blocked for export. Use Print/PDF, or save the board and try again.",
+ "PNG spremljen": "PNG saved",
+ "Izvoz PNG nije uspio.": "PNG export failed.",
+ "Pripremam SVG…": "Preparing SVG…",
+ "SVG spremljen": "SVG saved",
+ "Izvoz SVG nije uspio.": "SVG export failed.",
+ "Projekt izvezen": "Project exported",
+ "Uvezena ploča": "Imported board",
+ "Projekt učitan — spremi da ga zadržiš": "Project loaded — save it to keep it",
+ "(uklonjeno nevažećih poveznica:": "(invalid links removed:",
+ "Učitati projekt?": "Load project?",
+ "Trenutna ploča ima nespremljene promjene koje će biti izgubljene.": "The current board has unsaved changes that will be lost.",
+ "Učitaj": "Load",
+ "Datoteka nije ispravan projekt.": "The file is not a valid project.",
+ "Piktogram spremljen (SVG)": "Pictogram saved (SVG)",
+ "Preuzimam piktogram…": "Downloading pictogram…",
+ "Piktogram spremljen (PNG)": "Pictogram saved (PNG)",
+ "Otvoreno u novoj kartici (preuzimanje blokirano bez interneta).": "Opened in a new tab (download is blocked without internet).",
+ "Polje nema sličicu za izvoz.": "The cell has no picture to export.",
+ "Slika je blokirana za izvoz.": "The image is blocked for export.",
+ "Izvoz piktograma nije uspio.": "Pictogram export failed.",
+ "Nova mapa": "New folder",
+ "Naziv mape": "Folder name",
+ "Stvori mapu": "Create folder",
+ "Mapa stvorena:": "Folder created:",
+ "Preimenuj mapu": "Rename folder",
+ "Izbrisati mapu?": "Delete folder?",
+ "Mapa „": "The folder “",
+ "” bit će izbrisana. Ploče iz nje NEĆE biti izbrisane — samo premještene izvan mape.": "” will be deleted. The boards in it will NOT be deleted — only moved out of the folder.",
+ "Mapa izbrisana": "Folder deleted",
+ "Bez mape": "No folder",
+ "Premjesti u mapu": "Move to folder",
+ "Ploča:": "Board:",
+ "Nova mapa…": "New folder…",
+ "Premjesti": "Move",
+ "Stvori": "Create",
+ "Premješteno u:": "Moved to:",
+ "polja ·": "cells ·",
+ "Dupliciraj ploču": "Duplicate board",
+ "Izbriši ploču": "Delete board",
+ "Još nema spremljenih ploča.": "No saved boards yet.",
+ "Klikni": "Click",
+ "da pohraniš ovu ploču.": "to store this board.",
+ "Otvori/zatvori": "Open/close",
+ "Izbriši mapu": "Delete folder",
+ "Prazna mapa — premjesti ploče ovamo gumbom mape.": "Empty folder — use the folder button to move boards here.",
+ "Otvoriti drugu ploču?": "Open another board?",
+ "Otvori": "Open",
+ "Izbrisati ploču?": "Delete board?",
+ "Ploča „": "The board “",
+ "” bit će trajno izbrisana.": "” will be permanently deleted.",
+ "Ploča izbrisana": "Board deleted",
+ "(uklonjeno poveznica:": "(links removed:",
+ "Izbrisati ovu ploču?": "Delete this board?",
+ "Ova ploča još nije spremljena. Želiš li je odbaciti i započeti novu, praznu ploču?": "This board has not been saved yet. Do you want to discard it and start a new, empty board?",
+ "Nova prazna ploča": "New empty board",
+ "— bez kategorije —": "— no category —",
+ "— odaberi kategoriju —": "— choose a category —",
+ "Obojano": "Coloured",
+ "polja po kategorijama": "cells by category",
+ "Nijedno polje nema dodijeljenu kategoriju": "No cell has a category assigned",
+ "Vraćene zadane boje": "Default colours restored",
+ "mala sličica, npr. za traku": "small picture, e.g. for a strip",
+ "manja kartica": "smaller card",
+ "česta PECS kartica": "common PECS card",
+ "veća PECS kartica": "larger PECS card",
+ "vizualni raspored": "visual schedule",
+ "velika, npr. socijalna priča": "large, e.g. social story",
+ "Vlastite dimenzije": "Custom size",
+ "Popuni stranicu (moj broj polja)": "Fill the page (my number of cells)",
+ "Kartice za izrezivanje": "Cards for cutting out",
+ "Mreže preko cijele stranice": "Full-page grids",
+ "polja)": "cells)",
+ "Polja su složena redom u novi raspored": "The cells were arranged in order in the new layout",
+ "Stane": "Room for",
+ "od": "of",
+ "sličica. Ostale se vrate kad povećaš broj polja.": "pictures. The rest come back when you add more cells.",
+ "Ne stane u toj veličini": "Does not fit at that size",
+ ", pa su polja smanjena na": ", so the cells were reduced to",
+ ". Za punu veličinu: najviše": ". For full size: at most",
+ ", svako": ", each",
+ "Na stranicu stane najviše": "The page fits at most",
+ "Složi": "Arrange",
+ "u punoj veličini": "at full size",
+ "Polja poravnata": "Cells arranged",
+ "Isprazniti sva polja?": "Clear all cells?",
+ "Svi natpisi i sličice na ovoj ploči bit će uklonjeni. Mreža ostaje ista.": "All labels and pictures on this board will be removed. The grid stays the same.",
+ "Sva polja ispražnjena": "All cells cleared",
+ "Stvoriti novu ploču?": "Create a new board?",
+ "Stvori novu": "Create new",
+ "Osnovno – potrebe": "Basics – needs",
+ "Osjećaji": "Feelings",
+ "Hrana i piće": "Food and drink",
+ "Jutarnja rutina": "Morning routine",
+ "Igra": "Play",
+ "Ljudi i želje": "People and wishes",
+ "Gdje / mjesto": "Where / place",
+ "Prijedlozi – gdje je?": "Prepositions – where is it?",
+ "Prostorni odnosi": "Spatial relations",
+ "Veznici": "Conjunctions",
+ "Prilozi – kada i kako?": "Adverbs – when and how?",
+ "Osnovne riječi (core)": "Core words",
+ "Radnje (glagoli)": "Actions (verbs)",
+ "Vrijeme (kada)": "Time (when)",
+ "Kako se osjećam / pomoć": "How I feel / help",
+ "Životinje i priroda": "Animals and nature",
+ "Predmeti": "Objects",
+ "Pozdravi i pristojnost": "Greetings and manners",
+ "Ploča iz predloška:": "Board from template:",
+ "Prvo – Zatim": "First – Then",
+ "PRVO": "FIRST",
+ "ZATIM": "THEN",
+ "Vizualni raspored": "Visual schedule",
+ "Raspored": "Schedule",
+ "Novi raspored": "New schedule",
+ "Izvezi ploču za dijeljenje": "Export board for sharing",
+ "Stvara se datoteka koju možeš poslati drugoj osobi (e-poštom, Google Driveom…). Ona je može učitati preko „Učitaj ploču drugog korisnika…”.": "This creates a file you can send to another person (by e-mail, Google Drive…). They can load it with “Load another user's board…”.",
+ "Tvoje ime (prikazat će se kao autor)": "Your name (shown as the author)",
+ "npr. Tomislav Vitković": "e.g. Tomislav Vitković",
+ "Spremi datoteku": "Save file",
+ "Nepoznat autor": "Unknown author",
+ "bez naziva": "untitled",
+ "Ploča izvezena za dijeljenje": "Board exported for sharing",
+ "Ploča bez naziva": "Untitled board",
+ "Ploča učitana u „Moji predlošci” — autor:": "Board loaded into “My templates” — author:",
+ "Datoteka nije ispravna ploča za dijeljenje.": "The file is not a valid shared board.",
+ "Spremi kao predložak": "Save as a template",
+ "Ploča (uključujući piktograme i boje) bit će spremljena kao predložak za buduće nove ploče.": "The board (including pictograms and colours) will be saved as a template for future boards.",
+ "Naziv predloška": "Template name",
+ "npr. Moja jutarnja rutina": "e.g. My morning routine",
+ "Spremi predložak": "Save template",
+ "Moj predložak": "My template",
+ "Predložak spremljen:": "Template saved:",
+ "Nova ploča iz predloška?": "New board from template?",
+ "Izbrisati predložak?": "Delete template?",
+ "Predložak „": "The template “",
+ "” bit će trajno izbrisan.": "” will be permanently deleted.",
+ "Predložak izbrisan": "Template deleted",
+ "Prvo → Zatim": "First → Then",
+ "2 polja": "2 cells",
+ "Traka koraka (1…N)": "Step strip (1…N)",
+ "Zadaci → Gotovo": "Tasks → Done",
+ "↓ Dijeljeno · autor:": "↓ Shared · author:",
+ "Izbriši predložak": "Delete template",
+ "Moji predlošci": "My templates",
+ "Nova ploča iz predloška": "New board from template",
+ "Odaberi gotov raspored kao polaznu točku — sve se može naknadno urediti.": "Choose a ready-made layout as a starting point — everything can be edited later.",
+ "Vizualni rasporedi": "Visual schedules",
+ "Broj koraka:": "Number of steps:",
+ "Komunikacijske ploče": "Communication boards",
+ "Ploča duplicirana": "Board duplicated",
+ "Kopirano": "Copied",
+ "Kopiranje nije uspjelo — prepiši ručno.": "Copying failed — please copy it by hand.",
+ "Primatelj": "Recipient",
+ "Opis plaćanja": "Payment description",
+ "Kopiraj": "Copy",
+ "Donacija — počasti autora kavom ☕": "Donation — buy the author a coffee ☕",
+ "pričAjmo je i ostaje potpuno besplatan. Ovo je": "pričAjmo is and will remain completely free. This is a",
+ "dobrovoljna donacija": "voluntary donation",
+ "— ništa se u aplikaciji ne otključava niti uvjetuje uplatom. Ako ti aplikacija pomaže u radu i želiš podržati daljnji razvoj, možeš častiti kavom — uplatom po želji na račun:": "— no feature is unlocked by, or depends on, a payment. If the app helps you in your work and you would like to support its development, you can buy a coffee by paying any amount to this account:",
+ "Iznos je potpuno po tvojoj želji. Hvala od srca — svaka kava znači! ❤": "The amount is entirely up to you. Thank you — every coffee counts! ❤",
+ "Pošalji prijedlog, pitanje ili prijavu pogreške. Otvorit će se tvoj program za e-poštu s pripremljenom porukom.": "Send a suggestion, a question or a bug report. Your e-mail program will open with the message prepared.",
+ "Tvoja e-pošta (za odgovor)": "Your e-mail (for a reply)",
+ "ime@primjer.com": "name@example.com",
+ "Poruka": "Message",
+ "Tvoja poruka…": "Your message…",
+ "Otvori e-poštu": "Open e-mail",
+ "Upiši poruku.": "Please write a message.",
+ "pričAjmo — povratne informacije": "pričAjmo — feedback",
+ "Poruka:": "Message:",
+ "Od:": "From:",
+ "(e-pošta nije navedena)": "(no e-mail given)",
+ "— poslano iz aplikacije pričAjmo": "— sent from the pričAjmo app",
+ "Otvaram e-poštu…": "Opening e-mail…",
+ "Instaliraj na iPhone/iPad": "Install on iPhone/iPad",
+ "U pregledniku": "In the",
+ "učini sljedeće:": "browser, do the following:",
+ "Pritisni gumb": "Press the button",
+ "Podijeli": "Share",
+ "(kvadratić sa strelicom prema gore).": "(square with an upward arrow).",
+ "Odaberi": "Choose",
+ "„Dodaj na početni zaslon\"": "“Add to Home Screen”",
+ "Dodaj": "Add",
+ "u gornjem desnom kutu.": "in the top right corner.",
+ "Aplikacija instalirana": "App installed",
+ "Otvori stranicu u Chromeu ili Edgeu pa odaberi „Instaliraj aplikaciju” iz izbornika.": "Open the page in Chrome or Edge and choose “Install app” from the menu.",
+ "Kategorija dodijeljena za": "Category assigned to",
+ "Trenutna ploča": "Current board",
+ "(trenutna ·": "(current ·",
+ "Ispis više ploča u jedan PDF": "Print several boards to one PDF",
+ "Odaberi ploče — svaka ide na zasebnu stranicu. U dijalogu ispisa odaberi odredište": "Choose boards — each goes on its own page. In the print dialog, choose the destination",
+ "Spremi kao PDF": "Save as PDF",
+ "Označi sve": "Select all",
+ "Odznači sve": "Deselect all",
+ "Ispiši (PDF)": "Print (PDF)",
+ "Odaberi barem jednu ploču.": "Choose at least one board.",
+ "Pripremam": "Preparing",
+ "ploče": "boards",
+ "za PDF…": "for PDF…"
+};
+const EN_LABELS = {"ja":"I","ti":"you","mama":"mum","tata":"dad","htjeti":"want","ići":"go","stati":"stop","jesti":"eat","piti":"drink","spavati":"sleep","gledati":"look","pomoći":"help","voljeti":"love","igrati":"play","dati":"give","otvoriti":"open","zatvoriti":"close","voda":"water","hrana":"food","lopta":"ball","knjiga":"book","auto":"car","kuća":"house","jabuka":"apple","WC":"toilet","krevet":"bed","velik":"big","malen":"small","vruće":"hot","hladno":"cold","sretan":"happy","tužan":"sad","više":"more","da":"yes","ne":"no","bok":"hi","molim":"please","hvala":"thank you","oprosti":"sorry","što":"what","gdje":"where","tko":"who","raditi":"work","čitati":"read","pisati":"write","slušati":"listen","govoriti":"talk","prati":"wash","trčati":"run","sjediti":"sit","pjevati":"sing","čekati":"wait","mlijeko":"milk","kruh":"bread","banana":"banana","sok":"juice","stolica":"chair","telefon":"phone","škola":"school","cvijet":"flower","drvo":"tree","riba":"fish","ptica":"bird","sunce":"sun","gladan":"hungry","žedan":"thirsty","umoran":"tired","bolestan":"sick","ljut":"angry","brz":"fast","prljav":"dirty","crvena":"red","plava":"blue","zelena":"green","žuta":"yellow","laku noć":"good night","volim te":"I love you","pomozi mi":"help me","dobar dan":"hello","zašto":"why","kada":"when","koliko":"how many","u":"in","na":"on","ispod":"under","gore":"up","dolje":"down","ovdje":"here","ispred":"in front of","sada":"now","danas":"today","sutra":"tomorrow","jučer":"yesterday","poslije":"after","i":"and","ovo":"this","moj":"my","nema":"none","gotovo":"finished","nemoj":"don't","ništa":"nothing","pored":"next to","iza":"behind","iznad":"above","između":"between","unutra":"inside","vani":"outside","oko":"around","kroz":"through","blizu":"near","daleko":"far","tamo":"there","prema":"towards","od":"from","do":"until","sa":"with","bez":"without","prije":"before","opet":"again","uvijek":"always","nikad":"never","polako":"slowly","brzo":"quickly","malo":"a little","puno":"a lot","lijevo":"left","desno":"right","u sredini":"in the middle","preko":"over","nasuprot":"opposite","na vrhu":"at the top","na dnu":"at the bottom","ili":"or","ali":"but","jer":"because","zato":"that's why","ako":"if","pa":"so","dok":"while"};
+const LANG = (function(){
+  let l=null, old=false;
+  try{ l=localStorage.getItem("aac_ui_lang"); old=!!(localStorage.getItem("aac_boards_v2")||localStorage.getItem("aac_lib_cols")); }catch(e){}
+  // postojećim korisnicima ostaje hrvatski; na novom računalu odlučuje jezik sustava
+  if(l!=="hr" && l!=="en"){ l = (old || /^(hr|bs|sr)/i.test(navigator.language||"")) ? "hr" : "en"; try{ localStorage.setItem("aac_ui_lang",l); }catch(e){} }
+  try{ if(window.pricajmo && window.pricajmo.setLang) window.pricajmo.setLang(l); }catch(e){}
+  return l;
+})();
+const LOCALE = LANG==="en" ? "en-GB" : "hr-HR";
+function T(s){
+  if(LANG==="hr") return s;
+  const tr=function(t){ const k=t.replace(/\s+/g," ").trim(), v=EN[k]; return v===undefined ? t : t.match(/^\s*/)[0]+v+t.match(/\s*$/)[0]; };
+  return s.replace(/(^|>)([^<>]+)(?=<|$)/g,function(m,p,t){ return p+tr(t); })
+          .replace(/(title|placeholder|label|aria-label)="([^"]+)"/g,function(m,a,t){ return a+'="'+tr(t)+'"'; });
+}
+if(LANG==="en"){
+  document.documentElement.lang="en"; document.title="pričAjmo — communication boards";
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  while(w.nextNode()){ const p=w.currentNode.parentNode.nodeName; if(p!=="SCRIPT" && p!=="STYLE") w.currentNode.nodeValue=T(w.currentNode.nodeValue); }
+  document.querySelectorAll("[title],[placeholder]").forEach(function(e){ ["title","placeholder"].forEach(function(a){ if(e.hasAttribute(a)) e.setAttribute(a,T(e.getAttribute(a))); }); });
+  document.getElementById("boardName").value=T("Nova ploča");
+  document.getElementById("searchLang").value="en";
+}
+/* Promjena jezika ponovno učita stranicu; nespremljeni rad i otvorena ploča vraćaju se sami. */
+function setLang(l){
+  if(l===LANG || (l!=="hr" && l!=="en")) return;
+  try{
+    commitNow();
+    if(dirty && !useMode){ draftReady=true; writeDraft(); sessionStorage.setItem("aac_resume","draft"); }
+    else if(board) sessionStorage.setItem("aac_resume",board.id);
+    localStorage.setItem("aac_ui_lang",l);
+  }catch(e){ return; }
+  if(window.pricajmo) window.pricajmo.flush();
+  dirty=false; location.reload();
+}
+/* ============================================================
    KOMUNIKACIJSKE PLOČE — editor (samostalna offline aplikacija)
    ============================================================ */
 
 /* ---------- Fitzgeraldov ključ: kategorije + mekani tonovi ---------- */
 const FITZ_DEFAULT = {
-  pronoun:    { label:"Osobe / zamjenice",   color:"#FBEFB0" },
-  verb:       { label:"Glagoli / radnje",    color:"#CDE9C4" },
-  adjective:  { label:"Opisne riječi",       color:"#BBDCF4" },
-  noun:       { label:"Imenice / stvari",    color:"#FBD9AC" },
-  social:     { label:"Društvene riječi",    color:"#F6C9DC" },
-  question:   { label:"Pitanja",             color:"#D6C4EC" },
-  preposition:{ label:"Mjesto / prijedlozi", color:"#B6E3DA" },
-  adverb:     { label:"Vrijeme / prilozi",   color:"#E0D2C2" },
-  determiner: { label:"Ostalo / članovi",    color:"#FFFFFF" },
-  negation:   { label:"Negacija",            color:"#F5B8B1" }
+  pronoun:    { label:T("Osobe / zamjenice"),   color:"#FBEFB0" },
+  verb:       { label:T("Glagoli / radnje"),    color:"#CDE9C4" },
+  adjective:  { label:T("Opisne riječi"),       color:"#BBDCF4" },
+  noun:       { label:T("Imenice / stvari"),    color:"#FBD9AC" },
+  social:     { label:T("Društvene riječi"),    color:"#F6C9DC" },
+  question:   { label:T("Pitanja"),             color:"#D6C4EC" },
+  preposition:{ label:T("Mjesto / prijedlozi"), color:"#B6E3DA" },
+  adverb:     { label:T("Vrijeme / prilozi"),   color:"#E0D2C2" },
+  determiner: { label:T("Ostalo / članovi"),    color:"#FFFFFF" },
+  negation:   { label:T("Negacija"),            color:"#F5B8B1" }
 };
 const FITZ_ORDER = ["pronoun","verb","noun","adjective","social","question","preposition","adverb","determiner","negation"];
 const SOFT_PALETTE = ["#FBEFB0","#CDE9C4","#BBDCF4","#FBD9AC","#F6C9DC","#D6C4EC","#B6E3DA","#E0D2C2","#F5B8B1","#FFFFFF"];
@@ -998,7 +1512,7 @@ function debounce(fn,ms){ let t; return function(){ const a=arguments; clearTime
 
 /* px <-> cm (96 dpi: 1cm = 37.795px) */
 const PX_PER_CM = 37.7952756;
-function cmText(px){ return (px/PX_PER_CM).toFixed(1).replace(".",",")+" cm"; }
+function cmText(px){ return (px/PX_PER_CM).toFixed(1).replace(".",LANG==="en"?".":",")+" cm"; }
 function cmFromPx(px){ return px/PX_PER_CM; }
 function pxFromCm(cm){ return Math.round(cm*PX_PER_CM); }
 
@@ -1027,11 +1541,27 @@ const LEX = (function(){
     "crvena","crveno","crven","plava","plavo","plav","zelena","zeleno","zelen","žuta","žuto","žut","crna","crno","bijela","bijelo","smeđa","narančasta","ljubičasta","roza","ružičasta","siva"]);
   return m;
 })();
+const LEX_EN = (function(){
+  const m={}, g={
+    pronoun:"i you he she it we they me him her us them myself mummy daddy mom",
+    determiner:"my your his its our their this that these those a an the every some and or but because if so while one",
+    question:"what who where when why how which whose",
+    preposition:"in on at to from with without under over behind beside between through around near far inside outside into onto up down left right here there above below",
+    negation:"no not none never nothing nobody don't dont can't cant finished done",
+    adverb:"now today tomorrow yesterday later soon before after again always very slowly quickly more less",
+    social:"yes hi hello bye goodbye please thanks thank sorry ok okay welcome",
+    verb:"want go stop eat drink sleep look see watch help love like play give open close work make do read write listen hear talk say wash run sit stand sing wait come take put get draw cut jump walk dance cook brush sweep ride swim push pull is am are have can need feel",
+    adjective:"big small little hot cold warm happy sad angry tired hungry thirsty sick ill good bad fast slow clean dirty new old heavy light pretty nice red blue green yellow black white brown orange purple pink grey gray scared calm loud quiet"
+  };
+  Object.keys(g).forEach(function(k){ g[k].split(" ").forEach(function(w){ if(!m[w]) m[w]=k; }); });
+  return m;
+})();
 function classifyWord(word){
   if(!word) return null;
-  let w = word.toLowerCase().trim().replace(/[.,!?;:"'’()]/g,"");
+  let w = word.toLowerCase().trim().replace((LANG==="en"?/[.,!?;:"()]/g:/[.,!?;:"'’()]/g),"");
   if(!w) return null;
   if(typeof BUILTIN_BY_LABEL!=="undefined" && BUILTIN_BY_LABEL[w] && BUILTIN_BY_LABEL[w].cat) return BUILTIN_BY_LABEL[w].cat;
+  if(LANG==="en") return LEX_EN[w] || LEX_EN[w.split(/\s+/)[0]] || "noun";
   if(LEX[w]) return LEX[w];
   const first=w.split(/\s+/)[0];
   if(LEX[first]) return LEX[first];
@@ -1054,8 +1584,8 @@ function toast(msg,type){
 
 let confirmCb=null, confirmSticky=false;
 function confirmDlg(title,msg,okLabel,danger,cancelLabel){
-  $("#confCancel").textContent=cancelLabel||"Odustani"; confirmSticky=!!cancelLabel;
-  okLabel=okLabel||"Potvrdi";
+  $("#confCancel").textContent=cancelLabel||T("Odustani"); confirmSticky=!!cancelLabel;
+  okLabel=okLabel||T("Potvrdi");
   return new Promise(function(res){
     $("#confTitle").textContent=title; $("#confMsg").textContent=msg;
     const ok=$("#confOk"); ok.textContent=okLabel; ok.className="btn "+(danger?"danger":"primary");
@@ -1092,7 +1622,7 @@ function captureDefaults(){
 function newBoard(){
   const rows=3, cols=4;
   const d=loadLastDefaults();
-  return { id:uid(), name:"Nova ploča", created:Date.now(), modified:Date.now(),
+  return { id:uid(), name:T("Nova ploča"), created:Date.now(), modified:Date.now(),
     rows:rows, cols:cols, cellW:d.cellW, cellH:d.cellH, gap:d.gap, labelPos:d.labelPos, labSize:d.labSize,
     borderW:d.borderW, cellRad:d.cellRad, pageFmt:d.pageFmt, showTitle:d.showTitle, imgFill:d.imgFill,
     borderMode:d.borderMode, autoCat:d.autoCat, fillPage:false, cells:makeCells(rows*cols) };
@@ -1127,8 +1657,8 @@ function resizeCells(oldCols, oldRows){
   board.cells=out;
   board.stash=Object.keys(stash).length?stash:undefined;
   clearSelection();
-  if(hidden) toast(hidden+(hidden===1?" polje je privremeno skriveno":" polja su privremeno skrivena")+" — povećaj ploču da se vrate.");
-  else if(restored) toast("Vraćeno skrivenih polja: "+restored,"ok");
+  if(hidden) toast(hidden+(hidden===1?T(" polje je privremeno skriveno"):T(" polja su privremeno skrivena"))+T(" — povećaj ploču da se vrate."));
+  else if(restored) toast(T("Vraćeno skrivenih polja: ")+restored,"ok");
 }
 
 /* ============================================================
@@ -1138,13 +1668,14 @@ function loadStore(){
   try{
     const raw=localStorage.getItem(LS_KEY);
     if(raw){ const d=JSON.parse(raw); store.boards=d.boards||{}; store.order=d.order||[]; store.userTemplates=d.userTemplates||[]; store.folders=d.folders||[];
-      if(d.fitz) fitz=Object.assign(JSON.parse(JSON.stringify(FITZ_DEFAULT)), d.fitz); }
+      if(d.fitz){ fitz=Object.assign(JSON.parse(JSON.stringify(FITZ_DEFAULT)), d.fitz);
+        FITZ_ORDER.forEach(function(k){ fitz[k].label=FITZ_DEFAULT[k].label; }); } }   // nazivi kategorija prate jezik sučelja
   }catch(e){ console.warn("Učitavanje nije uspjelo", e); }
 }
 let storeVer=0;
 function persist(){ storeVer++;
   try{ localStorage.setItem(LS_KEY, JSON.stringify({boards:store.boards, order:store.order, fitz:fitz, userTemplates:store.userTemplates, folders:store.folders})); flushDisk(); return true; }
-  catch(e){ toast("Spremanje nije uspjelo — moguće je da je prostor preglednika pun.","err"); return false; }
+  catch(e){ toast(T("Spremanje nije uspjelo — moguće je da je prostor preglednika pun."),"err"); return false; }
 }
 let dirty=false;
 /* Komunikacijski (use) način rada */
@@ -1161,35 +1692,36 @@ function writeDraft(){
 }
 function clearDraft(){ clearTimeout(_dt); _dt=null; if(localStorage.getItem(DRAFT_KEY)!==null){ localStorage.removeItem(DRAFT_KEY); flushDisk(); } }
 function syncDraft(){ if(!draftReady) return; if(!dirty) clearDraft(); else if(!_dt) _dt=setTimeout(writeDraft,1000); }
-function offerDraft(){
+function offerDraft(auto){
   let d=null; try{ d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null"); }catch(e){}
   if(!d || !d.board || !Array.isArray(d.board.cells) || !d.board.cols){ draftReady=true; clearDraft(); return; }
-  const when=new Date(d.at).toLocaleString("hr-HR",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
-  confirmDlg("Nastavi gdje si stao?","Aplikacija je zatvorena prije spremanja ploče „"+(d.board.name||"Nova ploča")+"” (zadnja izmjena "+when+").","Nastavi",false,"Odbaci izmjene").then(function(ok){
+  const when=new Date(d.at).toLocaleString(LOCALE,{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
+  const ask = auto ? Promise.resolve(true) : confirmDlg(T("Nastavi gdje si stao?"),T("Aplikacija je zatvorena prije spremanja ploče „")+(d.board.name||T("Nova ploča"))+T("” (zadnja izmjena ")+when+").",T("Nastavi"),false,T("Odbaci izmjene"));
+  ask.then(function(ok){
     draftReady=true;
     if(!ok){ clearDraft(); return; }
     board=d.board; clearSelection(); dirty=true;
     syncControls(); renderFkey(); renderBoard(); renderCellProps(); renderBoardList(); updateSaveState(); resetHistory(); setTimeout(zoomFit,30);
-    toast("Vraćen nespremljeni rad — spremi ga da ga zadržiš","ok");
+    if(!auto) toast(T("Vraćen nespremljeni rad — spremi ga da ga zadržiš"),"ok");
   });
 }
 function updateSaveState(){ const el=$("#saveState"); if(!board) return; syncDraft();
-  el.innerHTML = dirty ? "Nespremljene promjene" : "<b>Spremljeno</b>"; }
+  el.innerHTML = dirty ? T("Nespremljene promjene") : T("<b>Spremljeno</b>"); }
 function saveBoard(silent){
   board.modified=Date.now();
   store.boards[board.id]=JSON.parse(JSON.stringify(board));
   if(store.order.indexOf(board.id)<0) store.order.unshift(board.id);
-  if(persist()){ dirty=false; updateSaveState(); if(!silent) toast("Ploča spremljena","ok"); renderBoardList(); refreshLibUsed(); }
+  if(persist()){ dirty=false; updateSaveState(); if(!silent) toast(T("Ploča spremljena"),"ok"); renderBoardList(); refreshLibUsed(); }
 }
 /* Spremi kao NOVU ploču: trenutni sadržaj ide u novu ploču, a izvorna
    (zadnje spremljena verzija) ostaje netaknuta. */
 function saveBoardAsNew(){
   const wasStored=!!store.boards[board.id];
-  const base=(board.name||"Ploča").replace(/\s*\((kopija|nova)( \d+)?\)$/,"");
-  let sug=wasStored? base+" (kopija)" : (board.name||"Nova ploča");
+  const base=(board.name||T("Ploča")).replace(/\s*\((kopija|nova|copy)( \d+)?\)$/,"");
+  let sug=wasStored? base+T(" (kopija)") : (board.name||T("Nova ploča"));
   const names={}; Object.keys(store.boards).forEach(function(id){ names[(store.boards[id].name||"").toLowerCase()]=1; });
-  if(wasStored){ let n=2; while(names[sug.toLowerCase()]) { sug=base+" (kopija "+n+")"; n++; } }
-  promptText("Spremi kao novu ploču","Naziv nove ploče",sug,"Spremi kao novu").then(function(name){
+  if(wasStored){ let n=2; while(names[sug.toLowerCase()]) { sug=base+T(" (kopija ")+n+")"; n++; } }
+  promptText(T("Spremi kao novu ploču"),T("Naziv nove ploče"),sug,T("Spremi kao novu")).then(function(name){
     if(!name) return;
     const oldId=board.id;
     const nb=JSON.parse(JSON.stringify(board));
@@ -1200,14 +1732,14 @@ function saveBoardAsNew(){
     $("#boardName").value=board.name;
     const t=$("#pageTitle"); if(t){ t.textContent=board.name; t.className="page-title"+((board.showTitle&&board.name)?"":" hidden"); }
     saveBoard(true);
-    toast(wasStored? "Spremljeno kao nova ploča: „"+name+"” — izvorna ploča je nepromijenjena" : "Ploča spremljena: „"+name+"”","ok");
+    toast(wasStored? T("Spremljeno kao nova ploča: „")+name+T("” — izvorna ploča je nepromijenjena") : T("Ploča spremljena: „")+name+"”","ok");
   });
 }
 function syncSaveMenu(){
   const stored=board && !!store.boards[board.id];
   const l=$("#smSaveLabel"), sub=$("#smSaveSub"); if(!l) return;
-  if(stored){ l.textContent="Spremi promjene"; sub.textContent="prebriši „"+((store.boards[board.id].name)||"ploču")+"”"; }
-  else { l.textContent="Spremi ploču"; sub.textContent="nova ploča — sprema se prvi put"; }
+  if(stored){ l.textContent=T("Spremi promjene"); sub.textContent=T("prebriši „")+((store.boards[board.id].name)||T("ploču"))+"”"; }
+  else { l.textContent=T("Spremi ploču"); sub.textContent=T("nova ploča — sprema se prvi put"); }
 }
 
 /* ============================================================
@@ -1309,7 +1841,7 @@ function imgMarkup(c){
 
 /* Sitan potpis ARASAAC-a dolje lijevo — samo kad ploča sadrži njihove piktograme.
    Nove sličice nose oznaku src; starije se prepoznaju po formatu (kvadratni PNG oko 300 px). */
-const CREDIT_TEXT="Piktogrami: Sergio Palao / ARASAAC (arasaac.org), CC BY-NC-SA, © Vlada Aragonije";
+const CREDIT_TEXT=T("Piktogrami: Sergio Palao / ARASAAC (arasaac.org), CC BY-NC-SA, © Vlada Aragonije");
 function isArasaacCell(c){
   if(!c || !c.imgData) return false;
   if(c.src==="arasaac") return true;
@@ -1365,8 +1897,8 @@ function renderBoard(){
     else if(!c.label){ inner+='<div class="cimg"><svg class="cplus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6v12M6 12h12" stroke-linecap="round"/></svg></div>'; }
     else { inner+='<div class="cimg"></div>'; }
     if(board.labelPos!=="none"){ inner+='<div class="clab">'+esc(c.label)+'</div>'; }
-    if(hasContent){ inner+='<button class="cdel" title="Isprazni polje" data-del="'+i+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg></button>'; }
-    if(c.link){ inner+='<span class="linkbadge" title="Vodi na drugu ploču"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-linejoin="round"/></svg></span>'; }
+    if(hasContent){ inner+=T('<button class="cdel" title="Isprazni polje" data-del="')+i+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg></button>'; }
+    if(c.link){ inner+=T('<span class="linkbadge" title="Vodi na drugu ploču"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-linejoin="round"/></svg></span>'); }
     cell.innerHTML=inner;
     grid.appendChild(cell);
   });
@@ -1412,7 +1944,7 @@ function setMode(on){
       $("#boardName").readOnly=true;
       updateModeBtn(); renderBoard(); renderUseBar();
     };
-    if(dirty){ confirmDlg("Uđi u način Komunikacija?","Trenutnu ploču treba spremiti prije ulaska. Spremiti sada?","Spremi i nastavi",false).then(function(ok){ if(!ok) return; saveBoard(true); start(); }); }
+    if(dirty){ confirmDlg(T("Uđi u način Komunikacija?"),T("Trenutnu ploču treba spremiti prije ulaska. Spremiti sada?"),T("Spremi i nastavi"),false).then(function(ok){ if(!ok) return; saveBoard(true); start(); }); }
     else start();
   } else {
     useMode=false; document.body.classList.remove("use-mode");
@@ -1424,8 +1956,8 @@ function setMode(on){
 function updateModeBtn(){
   const lab=$("#btnModeLabel"); const b=$("#btnMode");
   if(!lab||!b) return;
-  if(useMode){ lab.textContent="Uređivanje"; b.classList.add("primary"); b.title="Natrag na uređivanje"; }
-  else { lab.textContent="Komunikacija"; b.classList.remove("primary"); b.title="Prebaci u način Komunikacija (pregled i navigacija)"; }
+  if(useMode){ lab.textContent=T("Uređivanje"); b.classList.add("primary"); b.title=T("Natrag na uređivanje"); }
+  else { lab.textContent=T("Komunikacija"); b.classList.remove("primary"); b.title=T("Prebaci u način Komunikacija (pregled i navigacija)"); }
 }
 function loadNav(){
   const id=navStack[navStack.length-1];
@@ -1434,20 +1966,20 @@ function loadNav(){
   renderBoard(); renderUseBar();
 }
 function navTo(id){
-  if(!store.boards[id]){ toast("Povezana ploča nije pronađena.","err"); return; }
+  if(!store.boards[id]){ toast(T("Povezana ploča nije pronađena."),"err"); return; }
   navStack.push(id); loadNav();
 }
 function navBack(){ if(navStack.length>1){ navStack.pop(); loadNav(); } }
 function navHome(){ if(navStack.length>1){ navStack=[navStack[0]]; loadNav(); } }
 function useCellTap(i){
   const c=board.cells[i]; if(!c) return;
-  if(c.link){ if(store.boards[c.link]) navTo(c.link); else toast("Povezana ploča nije pronađena.","err"); return; }
+  if(c.link){ if(store.boards[c.link]) navTo(c.link); else toast(T("Povezana ploča nije pronađena."),"err"); return; }
   if(c.imgData||c.label) addToSentence(c);
 }
 function jumpToLink(i){
   const c=board.cells[i]; if(!c||!c.link) return;
   if(store.boards[c.link]) openBoard(c.link);
-  else toast("Povezana ploča nije pronađena.","err");
+  else toast(T("Povezana ploča nije pronađena."),"err");
 }
 function addToSentence(c){ sentence.push({ label:c.label||"", imgType:c.imgType, imgData:c.imgData }); renderUseBar(); }
 function sentBackspace(){ sentence.pop(); renderUseBar(); }
@@ -1458,7 +1990,7 @@ function renderUseBar(){
   if(back) back.disabled=navStack.length<=1;
   if(home) home.disabled=navStack.length<=1;
   const wrap=$("#ubSent"); if(!wrap) return;
-  if(!sentence.length){ wrap.innerHTML='<span class="ub-empty">Dodirni polja za slaganje poruke…</span>'; return; }
+  if(!sentence.length){ wrap.innerHTML=T('<span class="ub-empty">Dodirni polja za slaganje poruke…</span>'); return; }
   wrap.innerHTML=sentence.map(function(s){
     const img=s.imgData?('<div class="si-img">'+(s.imgType==="svg"?s.imgData:'<img src="'+s.imgData+'" alt="">')+'</div>'):'';
     return '<div class="sent-item">'+img+'<div class="si-lab">'+esc(s.label||"")+'</div></div>';
@@ -1496,7 +2028,7 @@ function renderCellProps(){
   const c=board.cells[selIdx];
   const bg=c.color||(c.cat&&fitz[c.cat]?fitz[c.cat].color:"#fff");
   $("#cellPreview").style.setProperty("--prev-bg",bg);
-  $("#cpImg").innerHTML=c.imgData?imgMarkup(c):'<span class="cpempty">bez sličice</span>';
+  $("#cpImg").innerHTML=c.imgData?imgMarkup(c):T('<span class="cpempty">bez sličice</span>');
   $("#cpLab").textContent=c.label||"—";
   $("#cellLabel").value=c.label||"";
   $("#cellCat").value=c.cat||"";
@@ -1511,9 +2043,9 @@ function renderCellProps(){
 }
 function fillCellLinkOptions(c){
   const sel=$("#cellLink"); if(!sel) return;
-  let html='<option value="">(bez poveznice)</option>';
+  let html=T('<option value="">(bez poveznice)</option>');
   store.order.filter(function(id){return store.boards[id] && id!==board.id;}).forEach(function(id){
-    html+='<option value="'+id+'">'+esc(store.boards[id].name||"Ploča")+'</option>';
+    html+='<option value="'+id+'">'+esc(store.boards[id].name||T("Ploča"))+'</option>';
   });
   sel.innerHTML=html;
   sel.value=c.link||"";
@@ -1552,11 +2084,11 @@ function openImagePositioner(idx){
   const bw=Math.max(10,cw*(1-2*pp)), bh=Math.max(10,(ch-labH)*(1-2*pp));
   const st=normImgPos(c.imgPos)||{dx:0,dy:0,s:1};
   const ov=document.createElement("div"); ov.className="overlay open";
-  ov.innerHTML='<div class="modal" style="max-width:380px"><h3>Namjesti sličicu u kvadratu</h3>'+
-    '<p class="imgpos-hint">Povuci sličicu mišem da je pomakneš. Kotačić miša ili klizač je povećava/smanjuje.<br>Zeleni okvir = kvadrat sličice u polju — sličica ne može izaći preko njega.</p>'+
+  ov.innerHTML=T('<div class="modal" style="max-width:380px"><h3>Namjesti sličicu u kvadratu</h3>')+
+    T('<p class="imgpos-hint">Povuci sličicu mišem da je pomakneš. Kotačić miša ili klizač je povećava/smanjuje.<br>Zeleni okvir = kvadrat sličice u polju — sličica ne može izaći preko njega.</p>')+
     '<div class="imgpos-box" id="ipBox" style="aspect-ratio:'+bw.toFixed(1)+'/'+bh.toFixed(1)+'">'+imgMarkup({imgType:c.imgType,imgData:c.imgData,label:c.label,imgPos:null})+'</div>'+
-    '<div class="imgpos-zoom">Veličina <input type="range" id="ipZoom" min="30" max="400" step="5"><b id="ipZoomVal"></b></div>'+
-    '<div class="mactions"><button class="btn" data-x="reset" title="Cijela sličica u sredini kvadrata">Prilagodi okviru</button><span style="flex:1"></span><button class="btn" data-x="cancel">Odustani</button><button class="btn primary" data-x="done">Gotovo</button></div></div>';
+    T('<div class="imgpos-zoom">Veličina <input type="range" id="ipZoom" min="30" max="400" step="5"><b id="ipZoomVal"></b></div>')+
+    T('<div class="mactions"><button class="btn" data-x="reset" title="Cijela sličica u sredini kvadrata">Prilagodi okviru</button><span style="flex:1"></span><button class="btn" data-x="cancel">Odustani</button><button class="btn primary" data-x="done">Gotovo</button></div></div>');
   document.body.appendChild(ov);
   const box=$("#ipBox",ov), el=box.querySelector(".cbox > img, .cbox > svg");
   // kvadrat ne smije biti viši od 300 px
@@ -1617,19 +2149,19 @@ function targetCell(){
 function pictoFromBuiltin(b){ return { label:b.label, cat:b.cat, imgType:"svg", imgData:b.svg }; }
 
 /* Kratki, jasni nazivi kategorija u filtrima (ako korisnik nije sam preimenovao kategoriju) */
-const CHIP_NAMES = { pronoun:"Osobe", verb:"Glagoli", noun:"Imenice", adjective:"Opisne riječi", social:"Društvene",
-  question:"Pitanja", preposition:"Prijedlozi i mjesto", adverb:"Prilozi", determiner:"Veznici i ostalo", negation:"Negacija" };
+const CHIP_NAMES = { pronoun:T("Osobe"), verb:T("Glagoli"), noun:T("Imenice"), adjective:T("Opisne riječi"), social:T("Društvene"),
+  question:T("Pitanja"), preposition:T("Prijedlozi i mjesto"), adverb:T("Prilozi"), determiner:T("Veznici i ostalo"), negation:T("Negacija") };
 function chipName(k){
   const def=FITZ_DEFAULT[k], cur=fitz[k];
   if(def && cur && cur.label===def.label && CHIP_NAMES[k]) return CHIP_NAMES[k];
   return (cur&&cur.label||k).split(" / ")[0];
 }
 function renderCatChips(){
-  const wrap=$("#catChips"); wrap.innerHTML="";
+  const wrap=catChipsEl; wrap.innerHTML="";
   const mk=function(key,label){
     const ch=document.createElement("div");
     ch.className="chip"+(libCat===key?" active":"");
-    if(key==="all") ch.textContent="Sve";
+    if(key==="all") ch.textContent=T("Sve");
     else ch.innerHTML='<span class="dot" style="background:'+fitz[key].color+'"></span>'+label;
     ch.onclick=function(){ libCat=key; const si=$("#searchInput"); if(si.value){ si.value=""; searchSeq++; } renderCatChips(); renderBuiltin(); };
     wrap.appendChild(ch);
@@ -1648,8 +2180,8 @@ function pictoCard(opts){
   const im = used ? (used.imgType==="svg" ? used.imgData : '<img src="'+esc(used.imgData)+'" loading="lazy" draggable="false" alt="'+esc(opts.label)+'">')
            : isArasaac ? '<img src="'+ARASAAC_IMG(opts.id)+'" loading="lazy" draggable="false" alt="'+esc(opts.label)+'">' : opts.svg;
   div.innerHTML='<div class="pim" style="--cat:'+bg+'">'+im+'</div><div class="plab">'+esc(opts.label)+'</div>'+
-    (used&&used.boards>1?'<span class="ucount" title="Korišteno na '+used.boards+' ploča">'+used.boards+'×</span>':'')+
-    '<button class="dl" title="Preuzmi piktogram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v10M8 11l4 4 4-4M5 18h14" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+    (used&&used.boards>1?'<span class="ucount" title="'+T("Korišteno na")+' '+used.boards+' '+T("ploča")+'">'+used.boards+'×</span>':'')+
+    T('<button class="dl" title="Preuzmi piktogram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v10M8 11l4 4 4-4M5 18h14" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');
   // drag data
   div.addEventListener("dragstart",function(e){
     let data;
@@ -1670,7 +2202,7 @@ function pictoCard(opts){
   $(".dl",div).addEventListener("click",function(e){
     e.stopPropagation();
     if(used){ if(used.imgType==="svg") downloadSVGFile(used.imgData, used.label);
-      else fetch(used.imgData).then(function(r){return r.blob();}).then(function(b){ const ext=(b.type.split("/")[1]||"png").replace("jpeg","jpg").replace("svg+xml","svg"); downloadBlob(b,(used.label||"piktogram").replace(/[^\w\u00C0-\u024f\-]+/g,"_")+"."+ext); toast("Piktogram spremljen","ok"); }).catch(function(){ toast("Preuzimanje nije uspjelo","err"); }); }
+      else fetch(used.imgData).then(function(r){return r.blob();}).then(function(b){ const ext=(b.type.split("/")[1]||"png").replace("jpeg","jpg").replace("svg+xml","svg"); downloadBlob(b,(used.label||T("piktogram")).replace(/[^\w\u00C0-\u024f\-]+/g,"_")+"."+ext); toast(T("Piktogram spremljen"),"ok"); }).catch(function(){ toast(T("Preuzimanje nije uspjelo"),"err"); }); }
     else if(isArasaac) downloadArasaacPNG(opts.id, opts.label);
     else downloadSVGFile(opts.svg, opts.label);
   });
@@ -1681,9 +2213,23 @@ function placeFromLibrary(data){
   const t=targetCell();
   placePictoData(data,t);
   selIdx=t; selectCell(t);
-  toast("Dodano: "+(data.label||"piktogram"),"ok");
+  toast(T("Dodano: ")+(data.label||T("piktogram")),"ok");
 }
 
+/* Ugrađeni piktogrami (i njihove kategorije) stoje u padajućem izborniku; otvoreno/zatvoreno se pamti */
+const catChipsEl=$("#catChips");
+let builtinOpen=false; try{ builtinOpen=localStorage.getItem("aac_builtin_open")==="1"; }catch(e){}
+function builtinBox(count){
+  const d=document.createElement("details"); d.className="lib-builtin"; d.open=builtinOpen;
+  d.innerHTML=T("<summary>Ugrađeni piktogrami <span>(")+count+")</span></summary>";
+  d.firstChild.addEventListener("click",function(){
+    builtinOpen=!d.open; try{ localStorage.setItem("aac_builtin_open", builtinOpen?"1":"0"); }catch(e){}
+    if(!builtinOpen && libCat!=="all"){ libCat="all"; setTimeout(function(){ renderCatChips(); renderBuiltin(); },0); }
+  });
+  return d;
+}
+/* Kad ARASAAC nema rezultata ili nema interneta, ugrađeni se pokažu sami (bez mijenjanja izbora) */
+function revealBuiltin(){ const d=$("#libResults details.lib-builtin"); if(d) d.open=true; }
 function renderBuiltin(){
   const box=$("#libResults");
   if($("#searchInput").value.trim()) return; // ne prepisuj rezultate pretrage
@@ -1693,9 +2239,8 @@ function renderBuiltin(){
   box.innerHTML="";
   const usedList = libCat==="all" ? usedPictos() : usedPictos().filter(function(u){ return u.cat===libCat; });
   addUsedSection(box, usedList, libCat==="all"?12:8, "");
-  const hd=document.createElement("div"); hd.className="lib-sechd";
-  hd.textContent=(libCat==="all"?"Ugrađeni piktogrami":chipName(libCat))+" ("+list.length+")";
-  box.appendChild(hd); box.appendChild(grid);
+  const det=builtinBox(list.length); det.appendChild(catChipsEl); det.appendChild(grid); grid.style.marginBottom="10px";
+  box.appendChild(det);
 }
 
 /* ---------- Pretraga: ugrađeni (odmah, i za 1 slovo) + kategorije + ARASAAC ---------- */
@@ -1706,6 +2251,12 @@ const CAT_ALIASES = {
   preposition:["prijedl","mjest","prostor","polozaj","smjer","odnos"], adverb:["prilog","prilozi","vrijem","kolicin","nacin"],
   negation:["negacij","nijek"], determiner:["veznik","veznic","ostalo"]
 };
+if(LANG==="en") Object.assign(CAT_ALIASES,{
+  pronoun:["pronoun","people","person"], verb:["verb","action"], noun:["noun","thing","object"],
+  adjective:["adjective","describ"], social:["social","greeting","manners"], question:["question"],
+  preposition:["preposition","place","position","direction"], adverb:["adverb","time","quantity"],
+  negation:["negation","negative"], determiner:["conjunction","determiner","other"]
+});
 function searchBuiltins(q){
   const nq=normWord(q);
   const starts=[], contains=[];
@@ -1842,7 +2393,9 @@ function stemHr(w){
 }
 /* Za upit vraća skup srodnih riječi (iz rječnika) + korijen riječi */
 function relatedFor(q){
-  const nq=normWord(q), st=stemHr(nq), terms={}, shown=[], arasaac=[];
+  const nq=normWord(q), terms={}, shown=[], arasaac=[];
+  if(LANG==="en" && $("#searchLang").value!=="hr") return { nq:nq, stem:nq, terms:terms, shown:shown, arasaac:arasaac };
+  const st=stemHr(nq);
   if(nq.length>=2){
     SYN.forEach(function(g){
       const hit=g.some(function(w){ return w.n===nq || (nq.length>=4 && ((st.length>=4 && stemHr(w.n)===st) || w.n.indexOf(nq)===0)); });
@@ -1891,14 +2444,14 @@ function refreshLibUsed(){ try{ const si=$("#searchInput"); if(si && !si.value.t
 function addUsedSection(box, list, limit, suffix){
   if(!list || !list.length) return;
   const hd=document.createElement("div"); hd.className="lib-sechd used";
-  hd.innerHTML='Već korišteno na tvojim pločama'+esc(suffix||"")+' ('+list.length+')';
+  hd.innerHTML=T('Već korišteno na tvojim pločama')+esc(suffix||"")+' ('+list.length+')';
   const grid=document.createElement("div"); grid.className="picto-grid";
   const show=usedExpanded ? list : list.slice(0,limit);
-  show.forEach(function(u){ grid.appendChild(pictoCard({ label:u.label||"(bez natpisa)", cat:u.cat, used:u })); });
+  show.forEach(function(u){ grid.appendChild(pictoCard({ label:u.label||T("(bez natpisa)"), cat:u.cat, used:u })); });
   box.appendChild(hd); box.appendChild(grid);
   if(list.length>limit){
     const t=document.createElement("button"); t.className="lib-toggle";
-    t.textContent = usedExpanded ? "Prikaži manje" : "Prikaži sve korištene ("+list.length+")";
+    t.textContent = usedExpanded ? T("Prikaži manje") : T("Prikaži sve korištene (")+list.length+")";
     t.onclick=function(){ usedExpanded=!usedExpanded; const si=$("#searchInput"); if(si.value.trim()) runSearch(si.value.trim()); else renderBuiltin(); };
     box.appendChild(t);
   } else {
@@ -1908,28 +2461,33 @@ function addUsedSection(box, list, limit, suffix){
 function runSearch(q){
   const box=$("#libResults"); box.innerHTML="";
   const res=searchBuiltins(q);
+  let det=null;   // svi ugrađeni rezultati u jednom padajućem izborniku
   const addSection=function(title,list){
     const hd=document.createElement("div"); hd.className="lib-sechd"; hd.textContent=title+" ("+list.length+")";
     const grid=document.createElement("div"); grid.className="picto-grid";
     list.forEach(function(b){ grid.appendChild(pictoCard(b)); });
-    box.appendChild(hd); box.appendChild(grid);
+    det.appendChild(hd); det.appendChild(grid);
   };
   const rel=relatedFor(q);
-  addUsedSection(box, usedPictos().filter(function(u){ return labelMatches(u.label, q, rel); }), 8, " za „"+q+"”");
-  if(res.words.length) addSection("Ugrađeni piktogrami", res.words);
+  addUsedSection(box, usedPictos().filter(function(u){ return labelMatches(u.label, q, rel); }), 8, T(" za „")+q+"”");
   const direct={}; res.words.forEach(function(b){ direct[b.label]=1; });
   const similar=BUILTIN.filter(function(b){ return !direct[b.label] && labelRelated(b.label, rel) &&
     !(b.label==="kada" && !rel.terms["kad"]); });   // ugrađena „kada” je pitanje (vrijeme), ne kada za kupanje
+  const catHits=res.cats.map(function(k){ return { k:k, list:BUILTIN.filter(function(b){return b.cat===k;}) }; });
+  const total=res.words.length+similar.length+catHits.reduce(function(n,c){ return n+c.list.length; },0);
+  if(total) det=builtinBox(total);
+  if(res.words.length) addSection(T("Traženo"), res.words);
   if(similar.length){
-    addSection("Slične riječi", similar);
+    addSection(T("Slične riječi"), similar);
     const note=document.createElement("div"); note.className="lib-related";
-    note.textContent="Prikazano jer je slično riječi „"+q+"”"+(rel.shown.length?" ("+rel.shown.slice(0,6).join(", ")+")":"")+".";
-    box.lastChild.before(note);
+    note.textContent=T("Prikazano jer je slično riječi „")+q+"”"+(rel.shown.length?" ("+rel.shown.slice(0,6).join(", ")+")":"")+".";
+    det.lastChild.before(note);
   }
-  res.cats.forEach(function(k){ addSection("Kategorija: "+chipName(k), BUILTIN.filter(function(b){return b.cat===k;})); });
+  catHits.forEach(function(c){ addSection(T("Kategorija: ")+chipName(c.k), c.list); });
+  if(det) box.appendChild(det);
   const ar=document.createElement("div"); ar.id="arasaacResults"; box.appendChild(ar);
   if(normWord(q).length>=2) doSearch(q, rel.arasaac);
-  else ar.innerHTML='<div style="font-size:11.5px;color:var(--muted);padding:4px 2px 10px">Upiši barem 2 slova za pretragu ARASAAC baze.</div>';
+  else ar.innerHTML=T('<div style="font-size:11.5px;color:var(--muted);padding:4px 2px 10px">Upiši barem 2 slova za pretragu ARASAAC baze.</div>');
 }
 
 /* Veličina sličica u knjižnici (pamti se) */
@@ -1960,7 +2518,7 @@ const doSearch = debounce(function(q, extra){
   // slične riječi pretražujemo samo za hrvatski (rječnik je hrvatski)
   const terms=[q].concat(lang==="hr" ? (extra||[]).filter(function(t){ return normWord(t)!==normWord(q); }).slice(0,5) : []);
   const asked=terms.map(function(t){ return lang==="hr"?arasaacTerm(t):t; });
-  box.innerHTML='<div class="loading"><div class="spin"></div>Tražim „'+esc(q)+'” …</div>';
+  box.innerHTML=T('<div class="loading"><div class="spin"></div>Tražim „')+esc(q)+'” …</div>';
   Promise.all(asked.map(function(t,i){
     if(asked.indexOf(t)!==i) return [];
     return arasaacFetch(lang,t).catch(function(e){ if(i===0) throw e; return []; }).then(function(l){
@@ -1979,13 +2537,13 @@ const doSearch = debounce(function(q, extra){
     })
     .then(function(arr){
       if(seq!==searchSeq) return;
-      if(!arr || !arr.length){ if($("#libResults .picto")){ box.innerHTML='<div style="font-size:11.5px;color:var(--muted);padding:4px 2px 10px">ARASAAC: nema rezultata za „'+esc(q)+'”.</div>'; return; } box.innerHTML='<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4" stroke-linecap="round"/></svg>Nema rezultata za „'+esc(q)+'”.<br>Pokušaj drugu riječ ili promijeni jezik pretrage.</div>'; return; }
+      if(!arr || !arr.length){ revealBuiltin(); if($("#libResults .picto")){ box.innerHTML=T('<div style="font-size:11.5px;color:var(--muted);padding:4px 2px 10px">ARASAAC: nema rezultata za „')+esc(q)+'”.</div>'; return; } box.innerHTML=T('<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4" stroke-linecap="round"/></svg>Nema rezultata za „')+esc(q)+T('”.<br>Pokušaj drugu riječ ili promijeni jezik pretrage.</div>'); return; }
       const grid=document.createElement("div"); grid.className="picto-grid";
       box.innerHTML="";
       const hd=document.createElement("div"); hd.className="lib-sechd";
-      hd.textContent="ARASAAC rezultati ("+arr.length+")";
+      hd.textContent=T("ARASAAC rezultati (")+arr.length+")";
       box.appendChild(hd);
-      if(terms.length>1){ const n=document.createElement("div"); n.className="lib-related"; n.textContent="Uključene i slične riječi: "+terms.slice(1).join(", ")+"."; box.appendChild(n); }
+      if(terms.length>1){ const n=document.createElement("div"); n.className="lib-related"; n.textContent=T("Uključene i slične riječi: ")+terms.slice(1).join(", ")+"."; box.appendChild(n); }
       box.appendChild(grid);
       const PAGE=60; let shown=0;
       const more=document.createElement("button"); more.className="btn sm lib-more";
@@ -1995,15 +2553,16 @@ const doSearch = debounce(function(q, extra){
           grid.appendChild(pictoCard({ label:kw, id:it._id }));
         });
         shown=Math.min(arr.length, shown+PAGE);
-        if(shown<arr.length){ more.textContent="Prikaži još ("+(arr.length-shown)+")"; if(!more.parentNode) box.appendChild(more); }
+        if(shown<arr.length){ more.textContent=T("Prikaži još (")+(arr.length-shown)+")"; if(!more.parentNode) box.appendChild(more); }
         else if(more.parentNode) more.remove();
       };
       more.onclick=showNext; showNext();
     })
     .catch(function(){
       if(seq!==searchSeq) return;
-      if($("#libResults .picto")){ box.innerHTML='<div style="font-size:11.5px;color:var(--muted);padding:4px 2px 10px">ARASAAC pretraga nije dostupna (nema interneta) — ugrađeni piktogrami prikazani su iznad.</div>'; return; }
-      box.innerHTML='<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a9 9 0 1 0 9 9" stroke-linecap="round"/><path d="M12 8v5M12 16v.2" stroke-linecap="round"/></svg>Pretraga nije uspjela.<br>Provjeri internetsku vezu — ARASAAC pretraga zahtijeva internet.<br>Ugrađeni piktogrami i dalje rade.</div>';
+      revealBuiltin();
+      if($("#libResults .picto")){ box.innerHTML=T('<div style="font-size:11.5px;color:var(--muted);padding:4px 2px 10px">ARASAAC pretraga nije dostupna (nema interneta) — ugrađeni piktogrami prikazani su iznad.</div>'); return; }
+      box.innerHTML=T('<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a9 9 0 1 0 9 9" stroke-linecap="round"/><path d="M12 8v5M12 16v.2" stroke-linecap="round"/></svg>Pretraga nije uspjela.<br>Provjeri internetsku vezu — ARASAAC pretraga zahtijeva internet.<br>Ugrađeni piktogrami i dalje rade.</div>');
     });
 }, 350);
 
@@ -2013,7 +2572,7 @@ function addArasaacToBoard(opts){
   const t=targetCell();
   placePictoData({ label:opts.label, cat:null, imgType:"url", src:"arasaac", imgData:ARASAAC_IMG(opts.id) }, t);
   selIdx=t; selectCell(t);
-  toast("Dodano: "+opts.label,"ok");
+  toast(T("Dodano: ")+opts.label,"ok");
   embedArasaac(ARASAAC_IMG(opts.id));
 }
 /* Ugradi sliku (data URL) kako bi ploča bila samostalna i izvoziva bez interneta */
@@ -2055,19 +2614,19 @@ function downscaleImage(file){
 }
 function handleFiles(files){
   const f=files&&files[0]; if(!f) return;
-  if(!/^image\//.test(f.type)){ toast("Odaberi slikovnu datoteku.","err"); return; }
+  if(!/^image\//.test(f.type)){ toast(T("Odaberi slikovnu datoteku."),"err"); return; }
   const name=f.name.replace(/\.[^.]+$/,"");
   if(f.type==="image/svg+xml"){
     // Vektorska grafika — ne rasteriziraj, samo pohrani (obično već malena)
     const fr=new FileReader();
-    fr.onerror=function(){ toast("Učitavanje slike nije uspjelo.","err"); };
+    fr.onerror=function(){ toast(T("Učitavanje slike nije uspjelo."),"err"); };
     fr.onload=function(){ placeFromLibrary({ label:name, cat:null, imgType:"data", imgData:fr.result }); };
     fr.readAsDataURL(f);
     return;
   }
-  toast("Učitavam sliku…");
+  toast(T("Učitavam sliku…"));
   downscaleImage(f).then(function(durl){
-    if(!durl){ toast("Učitavanje slike nije uspjelo.","err"); return; }
+    if(!durl){ toast(T("Učitavanje slike nije uspjelo."),"err"); return; }
     placeFromLibrary({ label:name, cat:null, imgType:"data", imgData:durl });
   });
 }
@@ -2207,19 +2766,19 @@ async function renderToCanvas(scale){
 
 async function exportPNG(){
   try{
-    toast("Pripremam PNG…");
+    toast(T("Pripremam PNG…"));
     const cv=await renderToCanvas(2);
     let url;
     try{ url=cv.toDataURL("image/png"); }
-    catch(e){ toast("Neke slike (ARASAAC) blokirane su za izvoz. Koristi Ispis/PDF ili spremi ploču pa pokušaj ponovno.","err"); return; }
+    catch(e){ toast(T("Neke slike (ARASAAC) blokirane su za izvoz. Koristi Ispis/PDF ili spremi ploču pa pokušaj ponovno."),"err"); return; }
     downloadDataURL(url, fileBase()+".png");
-    toast("PNG spremljen","ok");
-  }catch(e){ toast("Izvoz PNG nije uspio.","err"); }
+    toast(T("PNG spremljen"),"ok");
+  }catch(e){ toast(T("Izvoz PNG nije uspio."),"err"); }
 }
 
 async function exportSVG(){
   try{
-    toast("Pripremam SVG…");
+    toast(T("Pripremam SVG…"));
     const L=layout();
     const srcs=await Promise.all(board.cells.map(function(c){ return resolveSrc(c); }));
     let s='<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+L.W+'" height="'+L.H+'" viewBox="0 0 '+L.W+' '+L.H+'">\n';
@@ -2246,8 +2805,8 @@ async function exportSVG(){
     if(needsCredit(board)) s+='<text x="30" y="'+(L.H-10)+'" font-family="Arial, sans-serif" font-size="7" fill="#8b95a1">'+esc(CREDIT_TEXT)+'</text>\n';
     s+='</svg>\n';
     downloadBlob(new Blob([s],{type:"image/svg+xml"}), fileBase()+".svg");
-    toast("SVG spremljen","ok");
-  }catch(e){ toast("Izvoz SVG nije uspio.","err"); }
+    toast(T("SVG spremljen"),"ok");
+  }catch(e){ toast(T("Izvoz SVG nije uspio."),"err"); }
 }
 
 /* ---------- Pretpregled ispisa ---------- */
@@ -2284,7 +2843,7 @@ function printBoard(){
 function exportJSON(){
   const data={ app:"komunikacijske-ploce", version:2, board:board, fitz:fitz };
   downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}), fileBase()+".json");
-  toast("Projekt izvezen","ok");
+  toast(T("Projekt izvezen"),"ok");
 }
 /* Uvezena datoteka je tuđi sadržaj: preuzimaju se samo poznata polja i ispravne vrijednosti,
    a SVG se prikazuje isključivo kao slika, pa skripte iz datoteke ne mogu raditi. */
@@ -2313,7 +2872,7 @@ function cleanImportedBoard(raw){
     return o;
   };
   const cells=raw.cells.slice(0,rows*cols).map(cell); while(cells.length<rows*cols) cells.push(emptyCell());
-  const b={ id:uid(), name:str(raw.name,60)||"Uvezena ploča", created:Date.now(), modified:Date.now(), folderId:null, rows:rows, cols:cols, cells:cells,
+  const b={ id:uid(), name:str(raw.name,60)||T("Uvezena ploča"), created:Date.now(), modified:Date.now(), folderId:null, rows:rows, cols:cols, cells:cells,
     cellW:int(raw.cellW,CELL_PX_MIN,CELL_PX_MAX,D.cellW), cellH:int(raw.cellH,CELL_PX_MIN,CELL_PX_MAX,D.cellH), gap:int(raw.gap,0,120,D.gap),
     labelPos:pick(raw.labelPos,["bottom","top","none"],D.labelPos), labSize:int(raw.labSize,9,48,D.labSize), borderW:int(raw.borderW,0,8,D.borderW),
     cellRad:int(raw.cellRad,0,28,D.cellRad), pageFmt:pick(raw.pageFmt,["fit","a4p","a4l","letterp","letterl"],D.pageFmt), showTitle:raw.showTitle!==false,
@@ -2337,11 +2896,11 @@ function importJSON(file){
         board=b; clearSelection(); dirty=true;
         if(d.fitz) fitz=cleanFitz(d.fitz);
         syncControls(); renderFkey(); renderBoard(); renderCellProps(); updateSaveState(); resetHistory();
-        toast("Projekt učitan — spremi da ga zadržiš"+(dropped?" (uklonjeno nevažećih poveznica: "+dropped+")":""),"ok");
+        toast(T("Projekt učitan — spremi da ga zadržiš")+(dropped?T(" (uklonjeno nevažećih poveznica: ")+dropped+")":""),"ok");
       };
-      if(dirty){ confirmDlg("Učitati projekt?","Trenutna ploča ima nespremljene promjene koje će biti izgubljene.","Učitaj",true).then(function(ok){ if(ok) go(); }); }
+      if(dirty){ confirmDlg(T("Učitati projekt?"),T("Trenutna ploča ima nespremljene promjene koje će biti izgubljene."),T("Učitaj"),true).then(function(ok){ if(ok) go(); }); }
       else go();
-    }catch(e){ toast("Datoteka nije ispravan projekt.","err"); }
+    }catch(e){ toast(T("Datoteka nije ispravan projekt."),"err"); }
   };
   fr.readAsText(file);
 }
@@ -2349,19 +2908,19 @@ function importJSON(file){
 /* ---- pojedinačni piktogram ---- */
 function downloadSVGFile(svg,label){
   const full='<?xml version="1.0" encoding="UTF-8"?>\n'+svg.replace('<svg ','<svg width="300" height="300" ');
-  downloadBlob(new Blob([full],{type:"image/svg+xml"}), (label||"piktogram").replace(/[^\w\u00C0-\u024f\-]+/g,"_")+".svg");
-  toast("Piktogram spremljen (SVG)","ok");
+  downloadBlob(new Blob([full],{type:"image/svg+xml"}), (label||T("piktogram")).replace(/[^\w\u00C0-\u024f\-]+/g,"_")+".svg");
+  toast(T("Piktogram spremljen (SVG)"),"ok");
 }
 function downloadArasaacPNG(id,label){
-  toast("Preuzimam piktogram…");
+  toast(T("Preuzimam piktogram…"));
   fetch(ARASAAC_IMG(id),{mode:"cors"}).then(function(r){ return r.blob(); }).then(function(b){
-    downloadBlob(b, (label||"piktogram").replace(/[^\w\u00C0-\u024f\-]+/g,"_")+".png"); toast("Piktogram spremljen (PNG)","ok");
-  }).catch(function(){ window.open(ARASAAC_IMG(id),"_blank"); toast("Otvoreno u novoj kartici (preuzimanje blokirano bez interneta).","err"); });
+    downloadBlob(b, (label||T("piktogram")).replace(/[^\w\u00C0-\u024f\-]+/g,"_")+".png"); toast(T("Piktogram spremljen (PNG)"),"ok");
+  }).catch(function(){ window.open(ARASAAC_IMG(id),"_blank"); toast(T("Otvoreno u novoj kartici (preuzimanje blokirano bez interneta)."),"err"); });
 }
 async function exportCellPictogram(i){
   const c=board.cells[i];
-  if(!c.imgData){ toast("Polje nema sličicu za izvoz.","err"); return; }
-  if(c.imgType==="svg"){ downloadSVGFile(c.imgData, c.label||"piktogram"); return; }
+  if(!c.imgData){ toast(T("Polje nema sličicu za izvoz."),"err"); return; }
+  if(c.imgType==="svg"){ downloadSVGFile(c.imgData, c.label||T("piktogram")); return; }
   try{
     const src=await resolveSrc(c);
     const im=await loadImg(src, /^https?:/.test(src));
@@ -2370,10 +2929,10 @@ async function exportCellPictogram(i){
     const r=Math.min(sz/im.naturalWidth, sz/im.naturalHeight);
     const dw=im.naturalWidth*r, dh=im.naturalHeight*r;
     ctx.drawImage(im,(sz-dw)/2,(sz-dh)/2,dw,dh);
-    let url; try{ url=cv.toDataURL("image/png"); }catch(e){ toast("Slika je blokirana za izvoz.","err"); return; }
-    downloadDataURL(url, (c.label||"piktogram").replace(/[^\w\u00C0-\u024f\-]+/g,"_")+".png");
-    toast("Piktogram spremljen (PNG)","ok");
-  }catch(e){ toast("Izvoz piktograma nije uspio.","err"); }
+    let url; try{ url=cv.toDataURL("image/png"); }catch(e){ toast(T("Slika je blokirana za izvoz."),"err"); return; }
+    downloadDataURL(url, (c.label||T("piktogram")).replace(/[^\w\u00C0-\u024f\-]+/g,"_")+".png");
+    toast(T("Piktogram spremljen (PNG)"),"ok");
+  }catch(e){ toast(T("Izvoz piktograma nije uspio."),"err"); }
 }
 
 /* ============================================================
@@ -2391,7 +2950,7 @@ function promptText(title, labelText, value, okLabel){
     const ov=document.createElement("div"); ov.className="overlay open";
     ov.innerHTML='<div class="modal" style="max-width:380px"><h3>'+esc(title)+'</h3>'+
       '<div class="field"><label>'+esc(labelText)+'</label><input type="text" id="ptInput" maxlength="60" value="'+esc(value||"")+'"></div>'+
-      '<div class="mactions"><button class="btn" data-x="cancel">Odustani</button><button class="btn primary" data-x="ok">'+esc(okLabel||"U redu")+'</button></div></div>';
+      T('<div class="mactions"><button class="btn" data-x="cancel">Odustani</button><button class="btn primary" data-x="ok">')+esc(okLabel||T("U redu"))+'</button></div></div>';
     document.body.appendChild(ov);
     const inp=$("#ptInput",ov);
     setTimeout(function(){ inp.focus(); inp.select(); },30);
@@ -2401,38 +2960,38 @@ function promptText(title, labelText, value, okLabel){
   });
 }
 function createFolder(){
-  promptText("Nova mapa","Naziv mape","","Stvori mapu").then(function(name){
-    if(!name) return; store.folders.push({id:uid(), name:name}); persist(); renderBoardList(); toast("Mapa stvorena: "+name,"ok");
+  promptText(T("Nova mapa"),T("Naziv mape"),"",T("Stvori mapu")).then(function(name){
+    if(!name) return; store.folders.push({id:uid(), name:name}); persist(); renderBoardList(); toast(T("Mapa stvorena: ")+name,"ok");
   });
 }
 function renameFolder(id){
   const f=store.folders.find(function(x){return x.id===id;}); if(!f) return;
-  promptText("Preimenuj mapu","Naziv mape",f.name,"Spremi").then(function(name){ if(!name) return; f.name=name; persist(); renderBoardList(); });
+  promptText(T("Preimenuj mapu"),T("Naziv mape"),f.name,T("Spremi")).then(function(name){ if(!name) return; f.name=name; persist(); renderBoardList(); });
 }
 function deleteFolder(id){
   const f=store.folders.find(function(x){return x.id===id;}); if(!f) return;
-  confirmDlg("Izbrisati mapu?","Mapa „"+(f.name||"")+"” bit će izbrisana. Ploče iz nje NEĆE biti izbrisane — samo premještene izvan mape.","Izbriši",true).then(function(ok){
+  confirmDlg(T("Izbrisati mapu?"),T("Mapa „")+(f.name||"")+T("” bit će izbrisana. Ploče iz nje NEĆE biti izbrisane — samo premještene izvan mape."),T("Izbriši"),true).then(function(ok){
     if(!ok) return;
     store.folders=store.folders.filter(function(x){return x.id!==id;});
     Object.keys(store.boards).forEach(function(bid){ if(store.boards[bid].folderId===id) store.boards[bid].folderId=null; });
-    persist(); renderBoardList(); toast("Mapa izbrisana","ok");
+    persist(); renderBoardList(); toast(T("Mapa izbrisana"),"ok");
   });
 }
 function moveBoardToFolder(boardId, folderId){ if(!store.boards[boardId]) return; store.boards[boardId].folderId=folderId||null; persist(); renderBoardList(); }
 function openMoveToFolder(boardId){
   const b=store.boards[boardId]; if(!b) return;
   const cur=b.folderId||"";
-  let opts='<label class="mtf-row"><input type="radio" name="mtf" value=""'+(cur===""?" checked":"")+'><span>Bez mape</span></label>';
+  let opts='<label class="mtf-row"><input type="radio" name="mtf" value=""'+(cur===""?" checked":"")+T('><span>Bez mape</span></label>');
   store.folders.forEach(function(f){ opts+='<label class="mtf-row"><input type="radio" name="mtf" value="'+f.id+'"'+(cur===f.id?" checked":"")+'><span>'+esc(f.name)+'</span></label>'; });
   const ov=document.createElement("div"); ov.className="overlay open";
-  ov.innerHTML='<div class="modal" style="max-width:380px"><h3>Premjesti u mapu</h3>'+
-    '<p style="margin-bottom:12px">Ploča: <b>'+esc(b.name||"Ploča")+'</b></p>'+
+  ov.innerHTML=T('<div class="modal" style="max-width:380px"><h3>Premjesti u mapu</h3>')+
+    T('<p style="margin-bottom:12px">Ploča: <b>')+esc(b.name||T("Ploča"))+'</b></p>'+
     '<style>.mtf-row{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;cursor:pointer}</style>'+
     '<div style="max-height:40vh;overflow:auto">'+opts+'</div>'+
-    '<button class="btn sm" id="mtfNew" style="margin:2px 0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Nova mapa…</button>'+
-    '<div class="mactions"><button class="btn" data-x="cancel">Odustani</button><button class="btn primary" data-x="ok">Premjesti</button></div></div>';
+    T('<button class="btn sm" id="mtfNew" style="margin:2px 0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Nova mapa…</button>')+
+    T('<div class="mactions"><button class="btn" data-x="cancel">Odustani</button><button class="btn primary" data-x="ok">Premjesti</button></div></div>');
   document.body.appendChild(ov);
-  $("#mtfNew",ov).onclick=function(){ promptText("Nova mapa","Naziv mape","","Stvori").then(function(name){ if(!name) return; const f={id:uid(),name:name}; store.folders.push(f); moveBoardToFolder(boardId,f.id); ov.remove(); toast("Premješteno u: "+name,"ok"); }); };
+  $("#mtfNew",ov).onclick=function(){ promptText(T("Nova mapa"),T("Naziv mape"),"",T("Stvori")).then(function(name){ if(!name) return; const f={id:uid(),name:name}; store.folders.push(f); moveBoardToFolder(boardId,f.id); ov.remove(); toast(T("Premješteno u: ")+name,"ok"); }); };
   ov.addEventListener("click",function(e){
     const x=e.target.dataset?e.target.dataset.x:null;
     if(e.target===ov||x==="cancel"){ ov.remove(); return; }
@@ -2447,11 +3006,11 @@ function boardItemEl(id){
   const d=new Date(b.modified||b.created);
   const filled=b.cells.filter(function(c){return c.imgData||c.label;}).length;
   it.innerHTML='<div class="bthumb">'+boardThumb(b)+'</div>'+
-    '<div class="binfo"><div class="bname">'+esc(b.name||"Ploča")+'</div>'+
-    '<div class="bmeta">'+b.cols+'×'+b.rows+' · '+filled+' polja · '+d.toLocaleDateString("hr-HR")+'</div></div>'+
-    '<button class="bfold" title="Premjesti u mapu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-linejoin="round"/></svg></button>'+
-    '<button class="bdup" title="Dupliciraj ploču"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8" stroke-linecap="round"/></svg></button>'+
-    '<button class="bdel" title="Izbriši ploču"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+    '<div class="binfo"><div class="bname">'+esc(b.name||T("Ploča"))+'</div>'+
+    '<div class="bmeta">'+b.cols+'×'+b.rows+' · '+filled+T(' polja · ')+d.toLocaleDateString(LOCALE)+'</div></div>'+
+    T('<button class="bfold" title="Premjesti u mapu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-linejoin="round"/></svg></button>')+
+    T('<button class="bdup" title="Dupliciraj ploču"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8" stroke-linecap="round"/></svg></button>')+
+    T('<button class="bdel" title="Izbriši ploču"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');
   it.addEventListener("click",function(e){ if(e.target.closest(".bdel")||e.target.closest(".bdup")||e.target.closest(".bfold")) return; openBoard(id); });
   $(".bfold",it).addEventListener("click",function(e){ e.stopPropagation(); openMoveToFolder(id); });
   $(".bdup",it).addEventListener("click",function(e){ e.stopPropagation(); duplicateBoard(id); });
@@ -2463,18 +3022,18 @@ function renderBoardList(){
   const ids=store.order.filter(function(id){return store.boards[id];});
   const bar=document.createElement("div"); bar.style.cssText="margin-bottom:10px";
   const nf=document.createElement("button"); nf.className="btn sm"; nf.style.cssText="width:100%;justify-content:center";
-  nf.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-linejoin="round"/><path d="M12 11v5M9.5 13.5h5" stroke-linecap="round"/></svg>Nova mapa';
+  nf.innerHTML=T('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-linejoin="round"/><path d="M12 11v5M9.5 13.5h5" stroke-linecap="round"/></svg>Nova mapa');
   nf.onclick=createFolder; bar.appendChild(nf); wrap.appendChild(bar);
-  if(!ids.length){ const e=document.createElement("div"); e.className="empty"; e.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 9v12" opacity=".5"/></svg>Još nema spremljenih ploča.<br>Klikni <b>Spremi</b> da pohraniš ovu ploču.'; wrap.appendChild(e); return; }
+  if(!ids.length){ const e=document.createElement("div"); e.className="empty"; e.innerHTML=T('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 9v12" opacity=".5"/></svg>Još nema spremljenih ploča.<br>Klikni <b>Spremi</b> da pohraniš ovu ploču.'); wrap.appendChild(e); return; }
   store.folders.forEach(function(f){
     const inside=ids.filter(function(id){return store.boards[id].folderId===f.id;});
     const collapsed=!!foldersCollapsed[f.id];
     const head=document.createElement("div"); head.className="folder-head";
-    head.innerHTML='<button class="fold-toggle" title="Otvori/zatvori"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform:rotate('+(collapsed?"-90deg":"0deg")+')"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+
+    head.innerHTML=T('<button class="fold-toggle" title="Otvori/zatvori"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform:rotate(')+(collapsed?"-90deg":"0deg")+')"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+
       '<svg class="fold-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-linejoin="round"/></svg>'+
       '<span class="fold-name">'+esc(f.name)+'</span><span class="fold-count">'+inside.length+'</span>'+
-      '<button class="fold-ren" title="Preimenuj mapu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4l10-10-4-4L4 16z" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke-linecap="round"/></svg></button>'+
-      '<button class="fold-del" title="Izbriši mapu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+      T('<button class="fold-ren" title="Preimenuj mapu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4l10-10-4-4L4 16z" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke-linecap="round"/></svg></button>')+
+      T('<button class="fold-del" title="Izbriši mapu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');
     wrap.appendChild(head);
     const toggle=function(){ foldersCollapsed[f.id]=!collapsed; renderBoardList(); };
     $(".fold-toggle",head).onclick=toggle;
@@ -2483,14 +3042,14 @@ function renderBoardList(){
     $(".fold-del",head).onclick=function(e){ e.stopPropagation(); deleteFolder(f.id); };
     if(!collapsed){
       const body=document.createElement("div"); body.className="folder-body";
-      if(!inside.length){ const em=document.createElement("div"); em.className="fold-empty"; em.textContent="Prazna mapa — premjesti ploče ovamo gumbom mape."; body.appendChild(em); }
+      if(!inside.length){ const em=document.createElement("div"); em.className="fold-empty"; em.textContent=T("Prazna mapa — premjesti ploče ovamo gumbom mape."); body.appendChild(em); }
       else inside.forEach(function(id){ body.appendChild(boardItemEl(id)); });
       wrap.appendChild(body);
     }
   });
   const folderIds=store.folders.map(function(f){return f.id;});
   const ungrouped=ids.filter(function(id){ const fid=store.boards[id].folderId; return !fid || folderIds.indexOf(fid)<0; });
-  if(store.folders.length && ungrouped.length){ const lbl=document.createElement("div"); lbl.className="ungrouped-label"; lbl.textContent="Bez mape"; wrap.appendChild(lbl); }
+  if(store.folders.length && ungrouped.length){ const lbl=document.createElement("div"); lbl.className="ungrouped-label"; lbl.textContent=T("Bez mape"); wrap.appendChild(lbl); }
   ungrouped.forEach(function(id){ wrap.appendChild(boardItemEl(id)); });
 }
 function openBoard(id, force){
@@ -2499,12 +3058,12 @@ function openBoard(id, force){
     clearSelection(); dirty=false;
     syncControls(); renderFkey(); renderBoard(); renderCellProps(); renderBoardList(); updateSaveState(); resetHistory();
   };
-  if(!force && dirty){ confirmDlg("Otvoriti drugu ploču?","Trenutna ploča ima nespremljene promjene koje će biti izgubljene.","Otvori",true).then(function(ok){ if(ok) go(); }); }
+  if(!force && dirty){ confirmDlg(T("Otvoriti drugu ploču?"),T("Trenutna ploča ima nespremljene promjene koje će biti izgubljene."),T("Otvori"),true).then(function(ok){ if(ok) go(); }); }
   else go();
 }
 function deleteBoard(id){
   const b=store.boards[id]; if(!b) return;
-  confirmDlg("Izbrisati ploču?","Ploča „"+(b.name||"")+"” bit će trajno izbrisana.","Izbriši",true).then(function(ok){
+  confirmDlg(T("Izbrisati ploču?"),T("Ploča „")+(b.name||"")+T("” bit će trajno izbrisana."),T("Izbriši"),true).then(function(ok){
     if(!ok) return;
     delete store.boards[id];
     store.order=store.order.filter(function(x){return x!==id;});
@@ -2516,7 +3075,7 @@ function deleteBoard(id){
     if(board && board.id!==id){ renderBoard(); if(selIdx!=null) renderCellProps(); }
     if(board && board.id===id){ const next=store.order.find(function(x){return store.boards[x];});
       if(next){ openBoard(next,true); } else { board=newBoard(); clearSelection(); dirty=false; syncControls(); renderBoard(); renderCellProps(); updateSaveState(); resetHistory(); } }
-    toast("Ploča izbrisana"+(cleaned?" (uklonjeno poveznica: "+cleaned+")":""));
+    toast(T("Ploča izbrisana")+(cleaned?T(" (uklonjeno poveznica: ")+cleaned+")":""));
   });
 }
 
@@ -2524,20 +3083,20 @@ function deleteCurrentBoard(){
   if(board && board.id && store.boards[board.id]){
     deleteBoard(board.id);
   } else {
-    confirmDlg("Izbrisati ovu ploču?","Ova ploča još nije spremljena. Želiš li je odbaciti i započeti novu, praznu ploču?","Izbriši",true).then(function(ok){
+    confirmDlg(T("Izbrisati ovu ploču?"),T("Ova ploča još nije spremljena. Želiš li je odbaciti i započeti novu, praznu ploču?"),T("Izbriši"),true).then(function(ok){
       if(!ok) return;
       board=newBoard(); clearSelection(); dirty=false;
       syncControls(); renderFkey(); renderBoard(); renderCellProps(); updateSaveState(); resetHistory();
-      toast("Nova prazna ploča");
+      toast(T("Nova prazna ploča"));
     });
   }
 }
 function buildCellCatOptions(){
   const sel=$("#cellCat");
-  let h='<option value="">— bez kategorije —</option>';
+  let h=T('<option value="">— bez kategorije —</option>');
   FITZ_ORDER.forEach(function(k){ h+='<option value="'+k+'">'+fitz[k].label+'</option>'; });
   sel.innerHTML=h;
-  const m=$("#multiCat"); if(m){ m.innerHTML='<option value="">— odaberi kategoriju —</option>'+FITZ_ORDER.map(function(k){return '<option value="'+k+'">'+fitz[k].label+'</option>';}).join(""); }
+  const m=$("#multiCat"); if(m){ m.innerHTML=T('<option value="">— odaberi kategoriju —</option>')+FITZ_ORDER.map(function(k){return '<option value="'+k+'">'+fitz[k].label+'</option>';}).join(""); }
 }
 function renderFkey(){
   const wrap=$("#fkeyList"); wrap.innerHTML="";
@@ -2563,12 +3122,12 @@ function applyFitzToAll(){
   let n=0;
   board.cells.forEach(function(c){ if(c.cat&&fitz[c.cat]){ c.color=fitz[c.cat].color; n++; } });
   markDirty(); renderBoard(); renderCellProps();
-  toast(n?("Obojano "+n+" polja po kategorijama"):"Nijedno polje nema dodijeljenu kategoriju");
+  toast(n?(T("Obojano ")+n+T(" polja po kategorijama")):T("Nijedno polje nema dodijeljenu kategoriju"));
 }
 function resetFitzColors(){
   fitz=JSON.parse(JSON.stringify(FITZ_DEFAULT));
   buildCellCatOptions(); renderFkey(); renderCatChips(); if($("#searchInput").value.trim()==="") renderBuiltin();
-  persist(); toast("Vraćene zadane boje");
+  persist(); toast(T("Vraćene zadane boje"));
 }
 
 /* ============================================================
@@ -2594,18 +3153,18 @@ function syncControls(){
 const CELL_PX_MIN=60, CELL_PX_MAX=720;
 let effCell={w:null,h:null};   // stvarna veličina polja na stranici
 const CARD_PRESETS=[
-  [2.5,"mala sličica, npr. za traku"],
-  [4,"manja kartica"],
-  [5,"česta PECS kartica"],
-  [6.5,"veća PECS kartica"],
-  [7.5,"vizualni raspored"],
-  [9,"velika, npr. socijalna priča"]
+  [2.5,T("mala sličica, npr. za traku")],
+  [4,T("manja kartica")],
+  [5,T("česta PECS kartica")],
+  [6.5,T("veća PECS kartica")],
+  [7.5,T("vizualni raspored")],
+  [9,T("velika, npr. socijalna priča")]
 ];
 const PAGE_GRIDS=[[1,2],[2,2],[2,3],[3,3],[3,4],[4,4],[4,5],[5,6],[6,8]];
 function buildLayoutPresets(){
-  let h='<option value="custom">Vlastite dimenzije</option><option value="fill">Popuni stranicu (moj broj polja)</option>';
-  h+='<optgroup label="Kartice za izrezivanje">'+CARD_PRESETS.map(function(p){ const t=String(p[0]).replace(".",","); return '<option value="c'+p[0]+'">'+t+' × '+t+' cm — '+p[1]+'</option>'; }).join("")+'</optgroup>';
-  h+='<optgroup label="Mreže preko cijele stranice">'+PAGE_GRIDS.map(function(g){ return '<option value="g'+g[0]+'x'+g[1]+'">'+g[0]+' × '+g[1]+' ('+(g[0]*g[1])+' polja)</option>'; }).join("")+'</optgroup>';
+  let h=T('<option value="custom">Vlastite dimenzije</option><option value="fill">Popuni stranicu (moj broj polja)</option>');
+  h+=T('<optgroup label="Kartice za izrezivanje">')+CARD_PRESETS.map(function(p){ const t=String(p[0]).replace(".",LANG==="en"?".":","); return '<option value="c'+p[0]+'">'+t+' × '+t+' cm — '+p[1]+'</option>'; }).join("")+'</optgroup>';
+  h+=T('<optgroup label="Mreže preko cijele stranice">')+PAGE_GRIDS.map(function(g){ return '<option value="g'+g[0]+'x'+g[1]+'">'+g[0]+' × '+g[1]+' ('+(g[0]*g[1])+T(' polja)</option>'); }).join("")+'</optgroup>';
   $("#layoutPreset").innerHTML=h;
 }
 function currentPreset(){
@@ -2629,11 +3188,11 @@ function setGridKeep(cols,rows){
   if(falls && filled.length<=cols*rows){
     board.cols=cols; board.rows=rows;
     board.cells=filled.concat(makeCells(cols*rows-filled.length)); clearSelection();
-    toast("Polja su složena redom u novi raspored");
+    toast(T("Polja su složena redom u novi raspored"));
   } else if(cols!==board.cols || rows!==board.rows){
     setGrid(cols,rows);
     const vis=board.cells.filter(cellHasContent).length;
-    if(vis<filled.length) toast("Stane "+vis+" od "+filled.length+" sličica. Ostale se vrate kad povećaš broj polja.");
+    if(vis<filled.length) toast(T("Stane ")+vis+T(" od ")+filled.length+T(" sličica. Ostale se vrate kad povećaš broj polja."));
   }
 }
 function afterLayoutChange(){
@@ -2681,11 +3240,11 @@ function syncLayoutUI(skipAxis){
   if(skipAxis!=="h") $("#cellHNum").value=cmFromPx(board.cellH).toFixed(1);
   const m=fill?null:maxGridFor(board.cellW,board.cellH), n=board.cols*board.rows;
   const info=$("#layoutInfo"), b=$("#btnMaxGrid"); info.classList.toggle("warn",shrunk);
-  if(shrunk) info.innerHTML="<b>Ne stane u toj veličini</b>, pa su polja smanjena na "+size+". Za punu veličinu: najviše "+m.cols+" × "+m.rows+".";
-  else info.innerHTML="<b>"+board.cols+" × "+board.rows+" = "+n+" polja</b>, svako "+size+(m?"<br>Na stranicu stane najviše "+m.cols+" × "+m.rows+".":"");
+  if(shrunk) info.innerHTML=T("<b>Ne stane u toj veličini</b>, pa su polja smanjena na ")+size+T(". Za punu veličinu: najviše ")+m.cols+" × "+m.rows+".";
+  else info.innerHTML="<b>"+board.cols+" × "+board.rows+" = "+n+T(" polja</b>, svako ")+size+(m?T("<br>Na stranicu stane najviše ")+m.cols+" × "+m.rows+".":"");
   const more=m && (m.cols!==board.cols || m.rows!==board.rows);
   b.style.display=more?"":"none";
-  if(more) b.textContent="Složi "+m.cols+" × "+m.rows+" u punoj veličini";
+  if(more) b.textContent=T("Složi ")+m.cols+" × "+m.rows+T(" u punoj veličini");
   setVal("#perPage", board.cols+" × "+board.rows+" · "+size);
 }
 function setGrid(cols, rows){
@@ -2731,19 +3290,19 @@ function arrangeCompact(){
   const out=filled.slice();
   for(let i=0;i<rest;i++) out.push(emptyCell());
   board.cells=out; clearSelection(); markDirty(); renderBoard(); renderCellProps();
-  toast("Polja poravnata");
+  toast(T("Polja poravnata"));
 }
 function clearAllCells(){
-  confirmDlg("Isprazniti sva polja?","Svi natpisi i sličice na ovoj ploči bit će uklonjeni. Mreža ostaje ista.","Isprazni",true).then(function(ok){
+  confirmDlg(T("Isprazniti sva polja?"),T("Svi natpisi i sličice na ovoj ploči bit će uklonjeni. Mreža ostaje ista."),T("Isprazni"),true).then(function(ok){
     if(!ok) return;
     board.cells=makeCells(board.rows*board.cols); board.stash=undefined; clearSelection(); markDirty(); renderBoard(); renderCellProps();
-    toast("Sva polja ispražnjena");
+    toast(T("Sva polja ispražnjena"));
   });
 }
 function newBoardAction(){
   const go=function(){ board=newBoard(); clearSelection(); dirty=false; zoom=1; applyZoom();
-    syncControls(); renderBoard(); renderCellProps(); switchTab("lib"); switchRTab("cell"); updateSaveState(); resetHistory(); toast("Nova ploča"); };
-  if(dirty){ confirmDlg("Stvoriti novu ploču?","Trenutna ploča ima nespremljene promjene koje će biti izgubljene.","Stvori novu",true).then(function(ok){ if(ok) go(); }); }
+    syncControls(); renderBoard(); renderCellProps(); switchTab("lib"); switchRTab("cell"); updateSaveState(); resetHistory(); toast(T("Nova ploča")); };
+  if(dirty){ confirmDlg(T("Stvoriti novu ploču?"),T("Trenutna ploča ima nespremljene promjene koje će biti izgubljene."),T("Stvori novu"),true).then(function(ok){ if(ok) go(); }); }
   else go();
 }
 
@@ -2762,37 +3321,41 @@ function doRedo(){ if(hpos<history.length-1){ hpos++; restoreState(); } }
 /* ============================================================
    PREDLOŠCI PLOČA
    ============================================================ */
-const BUILTIN_BY_LABEL = {};
-function indexBuiltins(){ BUILTIN.forEach(function(b){ if(!BUILTIN_BY_LABEL[b.label]) BUILTIN_BY_LABEL[b.label]=b; }); }
+const BUILTIN_BY_LABEL = {}, BUILTIN_BY_HR = {};   // predlošci se pozivaju na hrvatski naziv
+function indexBuiltins(){ BUILTIN.forEach(function(b){
+  if(!BUILTIN_BY_HR[b.label]) BUILTIN_BY_HR[b.label]=b;
+  if(LANG==="en" && EN_LABELS[b.label]) b.label=EN_LABELS[b.label];
+  const k=b.label.toLowerCase(); if(!BUILTIN_BY_LABEL[k]) BUILTIN_BY_LABEL[k]=b;
+}); }
 const TEMPLATES = [
-  { name:"Osnovno – potrebe", cols:3, rows:2, items:["da","ne","molim","hvala","pomozi mi","gotovo"] },
-  { name:"Osjećaji", cols:3, rows:2, items:["sretan","tužan","ljut","umoran","bolestan","voljeti"] },
-  { name:"Hrana i piće", cols:4, rows:3, items:["voda","sok","mlijeko","jabuka","banana","kruh","hrana","jesti","piti","više","da","ne"] },
-  { name:"Jutarnja rutina", cols:4, rows:2, items:["spavati","krevet","prati","WC","jesti","piti","škola","gotovo"] },
-  { name:"Igra", cols:3, rows:3, items:["igrati","lopta","knjiga","auto","dati","više","ja","ti","gotovo"] },
-  { name:"Ljudi i želje", cols:4, rows:3, items:["ja","ti","mama","tata","htjeti","voljeti","dati","pomozi mi","da","ne","molim","hvala"] },
-  { name:"Gdje / mjesto", cols:3, rows:3, items:["u","na","ispod","gore","dolje","ovdje","ispred","kuća","škola"] },
-  { name:"Prijedlozi – gdje je?", cols:4, rows:3, items:["u","na","ispod","iznad","pored","iza","ispred","između","unutra","vani","blizu","daleko"] },
-  { name:"Prostorni odnosi", cols:4, rows:4, items:["u","na","ispod","iznad","pored","iza","ispred","između","lijevo","desno","u sredini","oko","unutra","vani","na vrhu","na dnu"] },
-  { name:"Veznici", cols:4, rows:2, items:["i","ili","ali","jer","zato","ako","pa","dok"] },
-  { name:"Prilozi – kada i kako?", cols:4, rows:3, items:["sada","prije","poslije","danas","sutra","jučer","opet","uvijek","polako","brzo","malo","puno"] },
-  { name:"Osnovne riječi (core)", cols:4, rows:3, items:["ja","ti","htjeti","više","ići","stati","dati","pomoći","da","ne","ovo","gotovo"] },
-  { name:"Radnje (glagoli)", cols:4, rows:3, items:["jesti","piti","ići","igrati","gledati","spavati","raditi","čitati","pisati","trčati","prati","dati"] },
-  { name:"Opisne riječi", cols:4, rows:2, items:["velik","malen","vruće","hladno","brz","prljav","sretan","tužan"] },
-  { name:"Pitanja", cols:3, rows:2, items:["što","gdje","tko","zašto","kada","koliko"] },
-  { name:"Boje", cols:2, rows:2, items:["crvena","plava","zelena","žuta"] },
-  { name:"Vrijeme (kada)", cols:3, rows:2, items:["sada","danas","sutra","jučer","poslije","čekati"] },
-  { name:"Kako se osjećam / pomoć", cols:4, rows:2, items:["bolestan","umoran","gladan","žedan","vruće","hladno","WC","pomozi mi"] },
-  { name:"Životinje i priroda", cols:3, rows:2, items:["riba","ptica","cvijet","drvo","sunce","voda"] },
-  { name:"Predmeti", cols:3, rows:2, items:["knjiga","lopta","auto","telefon","stolica","krevet"] },
-  { name:"Pozdravi i pristojnost", cols:3, rows:2, items:["bok","dobar dan","laku noć","molim","hvala","oprosti"] }
+  { name:T("Osnovno – potrebe"), cols:3, rows:2, items:["da","ne","molim","hvala","pomozi mi","gotovo"] },
+  { name:T("Osjećaji"), cols:3, rows:2, items:["sretan","tužan","ljut","umoran","bolestan","voljeti"] },
+  { name:T("Hrana i piće"), cols:4, rows:3, items:["voda","sok","mlijeko","jabuka","banana","kruh","hrana","jesti","piti","više","da","ne"] },
+  { name:T("Jutarnja rutina"), cols:4, rows:2, items:["spavati","krevet","prati","WC","jesti","piti","škola","gotovo"] },
+  { name:T("Igra"), cols:3, rows:3, items:["igrati","lopta","knjiga","auto","dati","više","ja","ti","gotovo"] },
+  { name:T("Ljudi i želje"), cols:4, rows:3, items:["ja","ti","mama","tata","htjeti","voljeti","dati","pomozi mi","da","ne","molim","hvala"] },
+  { name:T("Gdje / mjesto"), cols:3, rows:3, items:["u","na","ispod","gore","dolje","ovdje","ispred","kuća","škola"] },
+  { name:T("Prijedlozi – gdje je?"), cols:4, rows:3, items:["u","na","ispod","iznad","pored","iza","ispred","između","unutra","vani","blizu","daleko"] },
+  { name:T("Prostorni odnosi"), cols:4, rows:4, items:["u","na","ispod","iznad","pored","iza","ispred","između","lijevo","desno","u sredini","oko","unutra","vani","na vrhu","na dnu"] },
+  { name:T("Veznici"), cols:4, rows:2, items:["i","ili","ali","jer","zato","ako","pa","dok"] },
+  { name:T("Prilozi – kada i kako?"), cols:4, rows:3, items:["sada","prije","poslije","danas","sutra","jučer","opet","uvijek","polako","brzo","malo","puno"] },
+  { name:T("Osnovne riječi (core)"), cols:4, rows:3, items:["ja","ti","htjeti","više","ići","stati","dati","pomoći","da","ne","ovo","gotovo"] },
+  { name:T("Radnje (glagoli)"), cols:4, rows:3, items:["jesti","piti","ići","igrati","gledati","spavati","raditi","čitati","pisati","trčati","prati","dati"] },
+  { name:T("Opisne riječi"), cols:4, rows:2, items:["velik","malen","vruće","hladno","brz","prljav","sretan","tužan"] },
+  { name:T("Pitanja"), cols:3, rows:2, items:["što","gdje","tko","zašto","kada","koliko"] },
+  { name:T("Boje"), cols:2, rows:2, items:["crvena","plava","zelena","žuta"] },
+  { name:T("Vrijeme (kada)"), cols:3, rows:2, items:["sada","danas","sutra","jučer","poslije","čekati"] },
+  { name:T("Kako se osjećam / pomoć"), cols:4, rows:2, items:["bolestan","umoran","gladan","žedan","vruće","hladno","WC","pomozi mi"] },
+  { name:T("Životinje i priroda"), cols:3, rows:2, items:["riba","ptica","cvijet","drvo","sunce","voda"] },
+  { name:T("Predmeti"), cols:3, rows:2, items:["knjiga","lopta","auto","telefon","stolica","krevet"] },
+  { name:T("Pozdravi i pristojnost"), cols:3, rows:2, items:["bok","dobar dan","laku noć","molim","hvala","oprosti"] }
 ];
 function boardFromTemplate(t){
   const b=newBoard(); b.name=t.name; b.cols=t.cols; b.rows=t.rows; b.cells=makeCells(t.cols*t.rows);
   t.items.forEach(function(label,idx){
     if(idx>=b.cells.length) return;
-    const src=BUILTIN_BY_LABEL[label]; const c=b.cells[idx];
-    c.label=label;
+    const src=BUILTIN_BY_HR[label]; const c=b.cells[idx];
+    c.label=src?src.label:label;
     if(src){ c.imgType="svg"; c.imgData=src.svg; c.cat=src.cat; if(fitz[src.cat]) c.color=fitz[src.cat].color; }
   });
   return b;
@@ -2800,19 +3363,19 @@ function boardFromTemplate(t){
 function applyTemplate(t){
   board=boardFromTemplate(t); clearSelection(); dirty=true; zoom=1; applyZoom();
   syncControls(); renderFkey(); renderBoard(); renderCellProps(); switchRTab("cell"); updateSaveState(); resetHistory();
-  setTimeout(zoomFit,30); toast("Ploča iz predloška: "+t.name,"ok");
+  setTimeout(zoomFit,30); toast(T("Ploča iz predloška: ")+t.name,"ok");
 }
 function scheduleBoard(kind, steps){
   steps=Math.max(2,Math.min(10,steps||4));
   const b=newBoard();
   if(kind==="prvozatim"){
-    b.name="Prvo – Zatim"; b.cols=2; b.rows=1; b.cellW=215; b.cellH=215; b.gap=16; b.labelPos="top"; b.labSize=22; b.borderW=3; b.imgFill=78;
-    b.cells=makeCells(2); b.cells[0].label="PRVO"; b.cells[1].label="ZATIM";
+    b.name=T("Prvo – Zatim"); b.cols=2; b.rows=1; b.cellW=215; b.cellH=215; b.gap=16; b.labelPos="top"; b.labSize=22; b.borderW=3; b.imgFill=78;
+    b.cells=makeCells(2); b.cells[0].label=T("PRVO"); b.cells[1].label=T("ZATIM");
   } else if(kind==="traka"){
-    b.name="Vizualni raspored"; b.cols=steps; b.rows=1; b.cellW=150; b.cellH=175; b.gap=12; b.labelPos="bottom"; b.labSize=15;
+    b.name=T("Vizualni raspored"); b.cols=steps; b.rows=1; b.cellW=150; b.cellH=175; b.gap=12; b.labelPos="bottom"; b.labSize=15;
     b.cells=makeCells(steps);
   } else {
-    b.name="Raspored"; b.cols=steps; b.rows=2; b.cellW=140; b.cellH=140; b.gap=10; b.labelPos="bottom"; b.labSize=15;
+    b.name=T("Raspored"); b.cols=steps; b.rows=2; b.cellW=140; b.cellH=140; b.gap=10; b.labelPos="bottom"; b.labSize=15;
     b.cells=makeCells(steps*2);
     for(let i=0;i<steps;i++) b.cells[i].color="#CDE9C4";          // gornji red — zadaci (zeleno)
     for(let i=steps;i<steps*2;i++) b.cells[i].color="#F5B8B1";    // donji red — gotovo (crveno)
@@ -2822,27 +3385,27 @@ function scheduleBoard(kind, steps){
 function applySchedule(kind, steps){
   board=scheduleBoard(kind,steps); clearSelection(); dirty=true; zoom=1; applyZoom();
   syncControls(); renderFkey(); renderBoard(); renderCellProps(); switchRTab("cell"); updateSaveState(); resetHistory();
-  setTimeout(zoomFit,30); toast("Novi raspored","ok");
+  setTimeout(zoomFit,30); toast(T("Novi raspored"),"ok");
 }
 /* ---------- Korisnički (vlastiti) predlošci ---------- */
 /* ---------- Dijeljenje ploča (izvoz/uvoz s autorom) ---------- */
 function openShareExport(){
   const ov=document.createElement("div"); ov.className="overlay open";
-  ov.innerHTML='<div class="modal" style="max-width:400px"><h3>Izvezi ploču za dijeljenje</h3>'+
-    '<p>Stvara se datoteka koju možeš poslati drugoj osobi (e-poštom, Google Driveom…). Ona je može učitati preko „Učitaj ploču drugog korisnika…”.</p>'+
-    '<div class="field"><label>Tvoje ime (prikazat će se kao autor)</label><input type="text" id="shareAuthor" maxlength="60" placeholder="npr. Tomislav Vitković"></div>'+
-    '<div class="mactions"><button class="btn" data-x="cancel">Odustani</button><button class="btn primary" data-x="export">Spremi datoteku</button></div></div>';
+  ov.innerHTML=T('<div class="modal" style="max-width:400px"><h3>Izvezi ploču za dijeljenje</h3>')+
+    T('<p>Stvara se datoteka koju možeš poslati drugoj osobi (e-poštom, Google Driveom…). Ona je može učitati preko „Učitaj ploču drugog korisnika…”.</p>')+
+    T('<div class="field"><label>Tvoje ime (prikazat će se kao autor)</label><input type="text" id="shareAuthor" maxlength="60" placeholder="npr. Tomislav Vitković"></div>')+
+    T('<div class="mactions"><button class="btn" data-x="cancel">Odustani</button><button class="btn primary" data-x="export">Spremi datoteku</button></div></div>');
   document.body.appendChild(ov);
   try{ const last=localStorage.getItem("aac_share_author"); if(last) $("#shareAuthor",ov).value=last; }catch(e){}
   setTimeout(function(){ const e=$("#shareAuthor",ov); if(e){ e.focus(); e.select(); } },30);
   const submit=function(){
-    const author=($("#shareAuthor",ov).value||"").trim()||"Nepoznat autor";
+    const author=($("#shareAuthor",ov).value||"").trim()||T("Nepoznat autor");
     try{ localStorage.setItem("aac_share_author", author); }catch(e){}
     const snap=JSON.parse(JSON.stringify(board));
     delete snap.id; delete snap.created; delete snap.modified;
     const data={ app:"pricAjmo", kind:"shared-board", version:1, author:author, sharedAt:Date.now(), board:snap };
-    downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}), "pricAjmo-ploca-"+(board.name||"bez naziva").replace(/[^\w\u00C0-\u024f\-]+/g,"_")+".json");
-    ov.remove(); toast("Ploča izvezena za dijeljenje","ok");
+    downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}), "pricAjmo-ploca-"+(board.name||T("bez naziva")).replace(/[^\w\u00C0-\u024f\-]+/g,"_")+".json");
+    ov.remove(); toast(T("Ploča izvezena za dijeljenje"),"ok");
   };
   ov.addEventListener("click",function(e){
     const x=e.target.dataset?e.target.dataset.x:null;
@@ -2857,30 +3420,30 @@ function importSharedBoard(file){
     try{
       const d=JSON.parse(fr.result);
       const b=cleanImportedBoard(d.board||d);
-      const author=(d.author&&String(d.author).trim().slice(0,60))||"Nepoznat autor";
-      const name=(b.name||"Ploča bez naziva");
+      const author=(d.author&&String(d.author).trim().slice(0,60))||T("Nepoznat autor");
+      const name=(b.name||T("Ploča bez naziva"));
       store.userTemplates.unshift({ id:uid(), name:name, author:author, board:b, created:Date.now(), shared:true });
       persist();
-      toast("Ploča učitana u „Moji predlošci” — autor: "+author,"ok");
-    }catch(e){ toast("Datoteka nije ispravna ploča za dijeljenje.","err"); }
+      toast(T("Ploča učitana u „Moji predlošci” — autor: ")+author,"ok");
+    }catch(e){ toast(T("Datoteka nije ispravna ploča za dijeljenje."),"err"); }
   };
   fr.readAsText(file);
 }
 
 function openSaveAsTemplate(){
   const ov=document.createElement("div"); ov.className="overlay open";
-  ov.innerHTML='<div class="modal" style="max-width:400px"><h3>Spremi kao predložak</h3>'+
-    '<p>Ploča (uključujući piktograme i boje) bit će spremljena kao predložak za buduće nove ploče.</p>'+
-    '<div class="field"><label>Naziv predloška</label><input type="text" id="tplName" maxlength="60" placeholder="npr. Moja jutarnja rutina" value="'+esc(board.name||"")+'"></div>'+
-    '<div class="mactions"><button class="btn" data-x="cancel">Odustani</button><button class="btn primary" data-x="save">Spremi predložak</button></div></div>';
+  ov.innerHTML=T('<div class="modal" style="max-width:400px"><h3>Spremi kao predložak</h3>')+
+    T('<p>Ploča (uključujući piktograme i boje) bit će spremljena kao predložak za buduće nove ploče.</p>')+
+    T('<div class="field"><label>Naziv predloška</label><input type="text" id="tplName" maxlength="60" placeholder="npr. Moja jutarnja rutina" value="')+esc(board.name||"")+'"></div>'+
+    T('<div class="mactions"><button class="btn" data-x="cancel">Odustani</button><button class="btn primary" data-x="save">Spremi predložak</button></div></div>');
   document.body.appendChild(ov);
   setTimeout(function(){ const e=$("#tplName",ov); if(e){ e.focus(); e.select(); } },30);
   const submit=function(){
-    const name=($("#tplName",ov).value||"").trim()||"Moj predložak";
+    const name=($("#tplName",ov).value||"").trim()||T("Moj predložak");
     const snap=JSON.parse(JSON.stringify(board));
     delete snap.id; delete snap.created; delete snap.modified;
     store.userTemplates.unshift({ id:uid(), name:name, board:snap, created:Date.now() });
-    persist(); ov.remove(); toast("Predložak spremljen: "+name,"ok");
+    persist(); ov.remove(); toast(T("Predložak spremljen: ")+name,"ok");
   };
   ov.addEventListener("click",function(e){
     const x=e.target.dataset?e.target.dataset.x:null;
@@ -2902,17 +3465,17 @@ function applyUserTemplate(id){
     stripForeignLinks(board);
     clearSelection(); dirty=true; zoom=1; applyZoom();
     syncControls(); renderFkey(); renderBoard(); renderCellProps(); switchRTab("cell"); updateSaveState(); resetHistory();
-    setTimeout(zoomFit,30); toast("Ploča iz predloška: "+ut.name,"ok");
+    setTimeout(zoomFit,30); toast(T("Ploča iz predloška: ")+ut.name,"ok");
   };
-  if(dirty){ confirmDlg("Nova ploča iz predloška?","Trenutna ploča ima nespremljene promjene koje će biti izgubljene.","Nastavi",true).then(function(ok){ if(ok) go(); }); }
+  if(dirty){ confirmDlg(T("Nova ploča iz predloška?"),T("Trenutna ploča ima nespremljene promjene koje će biti izgubljene."),T("Nastavi"),true).then(function(ok){ if(ok) go(); }); }
   else go();
 }
 function deleteUserTemplate(id){
   const ut=store.userTemplates.find(function(t){return t.id===id;}); if(!ut) return;
-  confirmDlg("Izbrisati predložak?","Predložak „"+(ut.name||"")+"” bit će trajno izbrisan.","Izbriši",true).then(function(ok){
+  confirmDlg(T("Izbrisati predložak?"),T("Predložak „")+(ut.name||"")+T("” bit će trajno izbrisan."),T("Izbriši"),true).then(function(ok){
     if(!ok) return;
     store.userTemplates=store.userTemplates.filter(function(t){return t.id!==id;});
-    persist(); toast("Predložak izbrisan","ok"); openTemplates(true);
+    persist(); toast(T("Predložak izbrisan"),"ok"); openTemplates(true);
   });
 }
 function openTemplates(skipDirtyCheck){
@@ -2920,7 +3483,7 @@ function openTemplates(skipDirtyCheck){
     let steps=4;
     let comm="";
     TEMPLATES.forEach(function(t,i){
-      const mini=t.items.slice(0,t.cols).map(function(l){ const s=BUILTIN_BY_LABEL[l]; const col=(s&&fitz[s.cat])?fitz[s.cat].color:"#eef2f7"; return '<i style="display:inline-block;width:13px;height:13px;border-radius:3px;background:'+col+';border:1px solid #cfd8e2;margin-right:3px"></i>'; }).join("");
+      const mini=t.items.slice(0,t.cols).map(function(l){ const s=BUILTIN_BY_HR[l]; const col=(s&&fitz[s.cat])?fitz[s.cat].color:"#eef2f7"; return '<i style="display:inline-block;width:13px;height:13px;border-radius:3px;background:'+col+';border:1px solid #cfd8e2;margin-right:3px"></i>'; }).join("");
       comm+='<button data-tpl="'+i+'" style="display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:11px 12px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:#fff;cursor:pointer">'+
         '<div style="flex:1"><div style="font-weight:700;font-size:13.5px;margin-bottom:5px">'+esc(t.name)+'</div><div>'+mini+'</div></div>'+
         '<div style="font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap">'+t.cols+'×'+t.rows+'</div></button>';
@@ -2932,39 +3495,39 @@ function openTemplates(skipDirtyCheck){
     };
     const sq=function(c){ return '<i style="display:inline-block;width:13px;height:13px;border-radius:3px;background:'+c+';border:1px solid #cfd8e2;margin-right:3px"></i>'; };
     const sched =
-      schedBtn("prvozatim","Prvo → Zatim", "2 polja", sq("#fff")+sq("#fff")) +
-      schedBtn("traka","Traka koraka (1…N)", "N×1", sq("#fff")+sq("#fff")+sq("#fff")+sq("#fff")) +
-      schedBtn("zadacigotovo","Zadaci → Gotovo", "N×2", sq("#CDE9C4")+sq("#CDE9C4")+sq("#CDE9C4")+'<br>'+sq("#F5B8B1")+sq("#F5B8B1")+sq("#F5B8B1"));
+      schedBtn("prvozatim",T("Prvo → Zatim"), T("2 polja"), sq("#fff")+sq("#fff")) +
+      schedBtn("traka",T("Traka koraka (1…N)"), "N×1", sq("#fff")+sq("#fff")+sq("#fff")+sq("#fff")) +
+      schedBtn("zadacigotovo",T("Zadaci → Gotovo"), "N×2", sq("#CDE9C4")+sq("#CDE9C4")+sq("#CDE9C4")+'<br>'+sq("#F5B8B1")+sq("#F5B8B1")+sq("#F5B8B1"));
     let userBlock="";
     if(store.userTemplates.length){
       let rows="";
       store.userTemplates.forEach(function(ut){
         const b=ut.board;
         const mini=(b.cells||[]).slice(0,b.cols||4).map(function(c){ const col=c.color||(c.cat&&fitz[c.cat]?fitz[c.cat].color:"#eef2f7"); return '<i style="display:inline-block;width:13px;height:13px;border-radius:3px;background:'+col+';border:1px solid #cfd8e2;margin-right:3px"></i>'; }).join("");
-        const authorTag = ut.shared ? '<div style="font-size:10.5px;color:var(--accent-d);font-weight:600;margin-top:3px">↓ Dijeljeno · autor: '+esc(ut.author||"Nepoznat autor")+'</div>' : "";
+        const authorTag = ut.shared ? T('<div style="font-size:10.5px;color:var(--accent-d);font-weight:600;margin-top:3px">↓ Dijeljeno · autor: ')+esc(ut.author||T("Nepoznat autor"))+'</div>' : "";
         rows+='<div style="display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:#fff;padding:5px">'+
           '<button data-utpl="'+ut.id+'" style="flex:1;display:flex;align-items:center;gap:11px;text-align:left;padding:6px 7px;background:transparent;border:none;cursor:pointer">'+
             '<div style="flex:1"><div style="font-weight:700;font-size:13.5px;margin-bottom:5px">'+esc(ut.name)+'</div><div>'+mini+'</div>'+authorTag+'</div>'+
             '<div style="font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap">'+(b.cols||"?")+'×'+(b.rows||"?")+'</div>'+
           '</button>'+
-          '<button data-udel="'+ut.id+'" title="Izbriši predložak" style="flex-shrink:0;border:none;background:transparent;color:var(--muted);padding:7px;border-radius:8px;cursor:pointer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+
+          '<button data-udel="'+ut.id+T('" title="Izbriši predložak" style="flex-shrink:0;border:none;background:transparent;color:var(--muted);padding:7px;border-radius:8px;cursor:pointer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>')+
         '</div>';
       });
-      userBlock='<div style="font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:16px 0 9px">Moji predlošci</div>'+rows;
+      userBlock=T('<div style="font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:16px 0 9px">Moji predlošci</div>')+rows;
     }
     const ov=document.createElement("div"); ov.className="overlay open";
-    ov.innerHTML='<div class="modal" style="max-width:460px"><h3>Nova ploča iz predloška</h3>'+
-      '<p>Odaberi gotov raspored kao polaznu točku — sve se može naknadno urediti.</p>'+
+    ov.innerHTML=T('<div class="modal" style="max-width:460px"><h3>Nova ploča iz predloška</h3>')+
+      T('<p>Odaberi gotov raspored kao polaznu točku — sve se može naknadno urediti.</p>')+
       '<div style="max-height:56vh;overflow:auto;margin:0 -2px 16px;padding:0 2px">'+
         userBlock+
-        '<div style="font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:2px 0 9px">Vizualni rasporedi</div>'+
-        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:11px;font-size:13px"><span style="font-weight:600">Broj koraka:</span>'+
+        T('<div style="font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:2px 0 9px">Vizualni rasporedi</div>')+
+        T('<div style="display:flex;align-items:center;gap:10px;margin-bottom:11px;font-size:13px"><span style="font-weight:600">Broj koraka:</span>')+
           '<div class="zoomr" style="display:inline-flex"><button type="button" data-step="-1">−</button><span id="tplSteps" style="min-width:26px;text-align:center;font-weight:700">'+steps+'</span><button type="button" data-step="1">+</button></div></div>'+
         sched+
-        '<div style="font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:16px 0 9px">Komunikacijske ploče</div>'+
+        T('<div style="font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:16px 0 9px">Komunikacijske ploče</div>')+
         comm+
       '</div>'+
-      '<div class="mactions"><button class="btn" data-x="cancel">Odustani</button></div></div>';
+      T('<div class="mactions"><button class="btn" data-x="cancel">Odustani</button></div></div>');
     document.body.appendChild(ov);
     const stepsEl=$("#tplSteps",ov);
     ov.addEventListener("click",function(e){
@@ -2982,22 +3545,22 @@ function openTemplates(skipDirtyCheck){
       if(tb){ ov.remove(); applyTemplate(TEMPLATES[+tb.dataset.tpl]); }
     });
   };
-  if(!skipDirtyCheck && dirty){ confirmDlg("Nova ploča iz predloška?","Trenutna ploča ima nespremljene promjene koje će biti izgubljene.","Nastavi",true).then(function(ok){ if(ok) go(); }); }
+  if(!skipDirtyCheck && dirty){ confirmDlg(T("Nova ploča iz predloška?"),T("Trenutna ploča ima nespremljene promjene koje će biti izgubljene."),T("Nastavi"),true).then(function(ok){ if(ok) go(); }); }
   else go();
 }
 function duplicateBoard(id){
   const src=store.boards[id]; if(!src) return;
-  const copy=JSON.parse(JSON.stringify(src)); copy.id=uid(); copy.name=(src.name||"Ploča")+" (kopija)"; copy.created=Date.now(); copy.modified=Date.now();
+  const copy=JSON.parse(JSON.stringify(src)); copy.id=uid(); copy.name=(src.name||T("Ploča"))+T(" (kopija)"); copy.created=Date.now(); copy.modified=Date.now();
   store.boards[copy.id]=copy;
   const pos=store.order.indexOf(id); if(pos>=0) store.order.splice(pos+1,0,copy.id); else store.order.unshift(copy.id);
-  persist(); renderBoardList(); toast("Ploča duplicirana","ok");
+  persist(); renderBoardList(); toast(T("Ploča duplicirana"),"ok");
 }
 
 /* ---------- Donacija: „počasti me kavom” ---------- */
 function copyText(t){
   try{
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(t).then(function(){ toast("Kopirano","ok"); }, function(){ legacyCopy(t); });
+      navigator.clipboard.writeText(t).then(function(){ toast(T("Kopirano"),"ok"); }, function(){ legacyCopy(t); });
       return;
     }
   }catch(e){}
@@ -3007,25 +3570,25 @@ function legacyCopy(t){
   const ta=document.createElement("textarea"); ta.value=t;
   ta.style.position="fixed"; ta.style.opacity="0";
   document.body.appendChild(ta); ta.select();
-  try{ document.execCommand("copy"); toast("Kopirano","ok"); }
-  catch(e){ toast("Kopiranje nije uspjelo — prepiši ručno.","err"); }
+  try{ document.execCommand("copy"); toast(T("Kopirano"),"ok"); }
+  catch(e){ toast(T("Kopiranje nije uspjelo — prepiši ručno."),"err"); }
   ta.remove();
 }
 function openDonation(){
   const rows=[
-    {lab:"Primatelj", val:DONATION.primatelj},
+    {lab:T("Primatelj"), val:DONATION.primatelj},
     {lab:"IBAN", val:DONATION.iban},
     {lab:"Model", val:DONATION.model},
-    {lab:"Opis plaćanja", val:DONATION.opis}
+    {lab:T("Opis plaćanja"), val:DONATION.opis}
   ].map(function(r){
-    return '<div class="don-row"><div><span class="don-lab">'+esc(r.lab)+'</span><span class="don-val">'+esc(r.val)+'</span></div><button class="don-copy" data-copy="'+esc(r.val)+'">Kopiraj</button></div>';
+    return '<div class="don-row"><div><span class="don-lab">'+esc(r.lab)+'</span><span class="don-val">'+esc(r.val)+'</span></div><button class="don-copy" data-copy="'+esc(r.val)+T('">Kopiraj</button></div>');
   }).join("");
   const ov=document.createElement("div"); ov.className="overlay open";
-  ov.innerHTML='<div class="modal" style="max-width:430px"><h3>Donacija — počasti autora kavom ☕</h3>'+
-    '<p style="margin:0 0 14px">pričAjmo je i ostaje potpuno besplatan. Ovo je <b>dobrovoljna donacija</b> — ništa se u aplikaciji ne otključava niti uvjetuje uplatom. Ako ti aplikacija pomaže u radu i želiš podržati daljnji razvoj, možeš častiti kavom — uplatom po želji na račun:</p>'+
+  ov.innerHTML=T('<div class="modal" style="max-width:430px"><h3>Donacija — počasti autora kavom ☕</h3>')+
+    T('<p style="margin:0 0 14px">pričAjmo je i ostaje potpuno besplatan. Ovo je <b>dobrovoljna donacija</b> — ništa se u aplikaciji ne otključava niti uvjetuje uplatom. Ako ti aplikacija pomaže u radu i želiš podržati daljnji razvoj, možeš častiti kavom — uplatom po želji na račun:</p>')+
     rows+
-    '<p style="font-size:11.5px;color:var(--muted);margin:10px 0 0;line-height:1.5">Iznos je potpuno po tvojoj želji. Hvala od srca — svaka kava znači! ❤</p>'+
-    '<div class="mactions"><button class="btn primary" data-x="close">Zatvori</button></div></div>';
+    T('<p style="font-size:11.5px;color:var(--muted);margin:10px 0 0;line-height:1.5">Iznos je potpuno po tvojoj želji. Hvala od srca — svaka kava znači! ❤</p>')+
+    T('<div class="mactions"><button class="btn primary" data-x="close">Zatvori</button></div></div>');
   document.body.appendChild(ov);
   ov.addEventListener("click",function(e){
     const c=e.target.closest("[data-copy]");
@@ -3038,11 +3601,11 @@ function openDonation(){
 function openFeedback(){
   const RECIPIENT="tomislav.vitkovic.reh@gmail.com";
   const ov=document.createElement("div"); ov.className="overlay open";
-  ov.innerHTML='<div class="modal" style="max-width:440px"><h3>Povratne informacije</h3>'+
-    '<p>Pošalji prijedlog, pitanje ili prijavu pogreške. Otvorit će se tvoj program za e-poštu s pripremljenom porukom.</p>'+
-    '<div class="field"><label>Tvoja e-pošta (za odgovor)</label><input type="email" id="fbEmail" placeholder="ime@primjer.com"></div>'+
-    '<div class="field"><label>Poruka</label><textarea id="fbMsg" rows="5" placeholder="Tvoja poruka…" style="width:100%;resize:vertical;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)"></textarea></div>'+
-    '<div class="mactions"><button class="btn" data-x="cancel">Odustani</button><button class="btn primary" data-x="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z" stroke-linejoin="round"/></svg>Otvori e-poštu</button></div></div>';
+  ov.innerHTML=T('<div class="modal" style="max-width:440px"><h3>Povratne informacije</h3>')+
+    T('<p>Pošalji prijedlog, pitanje ili prijavu pogreške. Otvorit će se tvoj program za e-poštu s pripremljenom porukom.</p>')+
+    T('<div class="field"><label>Tvoja e-pošta (za odgovor)</label><input type="email" id="fbEmail" placeholder="ime@primjer.com"></div>')+
+    T('<div class="field"><label>Poruka</label><textarea id="fbMsg" rows="5" placeholder="Tvoja poruka…" style="width:100%;resize:vertical;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)"></textarea></div>')+
+    T('<div class="mactions"><button class="btn" data-x="cancel">Odustani</button><button class="btn primary" data-x="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z" stroke-linejoin="round"/></svg>Otvori e-poštu</button></div></div>');
   document.body.appendChild(ov);
   setTimeout(function(){ const e=$("#fbEmail",ov); if(e) e.focus(); },30);
   ov.addEventListener("click",function(e){
@@ -3051,11 +3614,11 @@ function openFeedback(){
     if(x==="send"){
       const email=($("#fbEmail",ov).value||"").trim();
       const msg=($("#fbMsg",ov).value||"").trim();
-      if(!msg){ toast("Upiši poruku.","err"); return; }
-      const subject="pričAjmo — povratne informacije";
-      const body="Poruka:\n"+msg+"\n\nOd: "+(email||"(e-pošta nije navedena)")+"\n— poslano iz aplikacije pričAjmo";
+      if(!msg){ toast(T("Upiši poruku."),"err"); return; }
+      const subject=T("pričAjmo — povratne informacije");
+      const body=T("Poruka:\n")+msg+T("\n\nOd: ")+(email||T("(e-pošta nije navedena)"))+T("\n— poslano iz aplikacije pričAjmo");
       window.location.href="mailto:"+RECIPIENT+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
-      ov.remove(); toast("Otvaram e-poštu…","ok");
+      ov.remove(); toast(T("Otvaram e-poštu…"),"ok");
     }
   });
 }
@@ -3069,27 +3632,27 @@ function isIOSdev(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (na
 function showInstallBtn(show){ const b=$("#btnInstall"); if(b) b.style.display=show?"":"none"; }
 function showIOSInstall(){
   const ov=document.createElement("div"); ov.className="overlay open";
-  ov.innerHTML='<div class="modal" style="max-width:390px"><h3>Instaliraj na iPhone/iPad</h3>'+
-    '<p>U pregledniku <b>Safari</b> učini sljedeće:</p>'+
+  ov.innerHTML=T('<div class="modal" style="max-width:390px"><h3>Instaliraj na iPhone/iPad</h3>')+
+    T('<p>U pregledniku <b>Safari</b> učini sljedeće:</p>')+
     '<ol style="margin:0 0 2px 18px;padding:0;line-height:1.75;font-size:14px">'+
-    '<li>Pritisni gumb <b>Podijeli</b> (kvadratić sa strelicom prema gore).</li>'+
-    '<li>Odaberi <b>„Dodaj na početni zaslon"</b>.</li>'+
-    '<li>Potvrdi <b>Dodaj</b> u gornjem desnom kutu.</li></ol>'+
-    '<div class="mactions" style="margin-top:18px"><button class="btn primary" data-x="ok">U redu</button></div></div>';
+    T('<li>Pritisni gumb <b>Podijeli</b> (kvadratić sa strelicom prema gore).</li>')+
+    T('<li>Odaberi <b>„Dodaj na početni zaslon"</b>.</li>')+
+    T('<li>Potvrdi <b>Dodaj</b> u gornjem desnom kutu.</li></ol>')+
+    T('<div class="mactions" style="margin-top:18px"><button class="btn primary" data-x="ok">U redu</button></div></div>');
   document.body.appendChild(ov);
   ov.addEventListener("click",function(e){ if(e.target===ov || (e.target.dataset&&e.target.dataset.x==="ok")) ov.remove(); });
 }
 function setupInstall(){
   if(isStandalone()){ showInstallBtn(false); return; }
   window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt=e; showInstallBtn(true); });
-  window.addEventListener('appinstalled', function(){ deferredPrompt=null; showInstallBtn(false); toast("Aplikacija instalirana","ok"); });
+  window.addEventListener('appinstalled', function(){ deferredPrompt=null; showInstallBtn(false); toast(T("Aplikacija instalirana"),"ok"); });
   // iOS Safari nema automatski prompt — ponudi gumb s uputama (samo kad je posluženo preko interneta)
   if(isIOSdev() && location.protocol.indexOf('http')===0){ showInstallBtn(true); }
   const b=$("#btnInstall");
   if(b) b.onclick=function(){
     if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(function(){ deferredPrompt=null; showInstallBtn(false); }); }
     else if(isIOSdev()){ showIOSInstall(); }
-    else { toast("Otvori stranicu u Chromeu ili Edgeu pa odaberi „Instaliraj aplikaciju” iz izbornika."); }
+    else { toast(T("Otvori stranicu u Chromeu ili Edgeu pa odaberi „Instaliraj aplikaciju” iz izbornika.")); }
   };
 }
 
@@ -3163,6 +3726,9 @@ function wireEvents(){
   // search
   const si=$("#searchInput");
   si.addEventListener("input",function(){ const v=si.value.trim(); if(v.length>=1) runSearch(v); else { searchSeq++; renderBuiltin(); } });
+  $("#btnLang").textContent = LANG==="en" ? "HR" : "EN";
+  $("#btnLang").title = LANG==="en" ? "Prebaci na hrvatski" : "Switch to English";
+  $("#btnLang").onclick=function(){ setLang(LANG==="en"?"hr":"en"); };
   $("#searchLang").addEventListener("change",function(){ const v=si.value.trim(); if(v.length>=1) runSearch(v); });
   $$("#libSize button").forEach(function(b){ b.onclick=function(){ applyLibSize(b.dataset.pcols); }; });
   (function(){ let n=4; try{ n=+localStorage.getItem("aac_lib_cols")||4; }catch(e){} applyLibSize(n); })();
@@ -3229,7 +3795,7 @@ function wireEvents(){
       let changed=0;
       board.cells.forEach(function(c){ if(c.label && !c.cat){ if(maybeAutoCat(c)) changed++; } });
       renderBoard(); if(selIdx!=null) renderCellProps();
-      if(changed) toast("Kategorija dodijeljena za "+changed+" polja","ok");
+      if(changed) toast(T("Kategorija dodijeljena za ")+changed+T(" polja"),"ok");
     }
     captureDefaults();
   });
@@ -3307,7 +3873,8 @@ function init(){
   buildLayoutPresets();
   renderFkey();
   wireEvents();
-  const firstId = store.order.find(function(id){return store.boards[id];});
+  let resume=null; try{ resume=sessionStorage.getItem("aac_resume"); sessionStorage.removeItem("aac_resume"); }catch(e){}
+  const firstId = (resume && store.boards[resume]) ? resume : store.order.find(function(id){return store.boards[id];});
   if(firstId){ board=JSON.parse(JSON.stringify(store.boards[firstId])); dirty=false; }
   else { board=newBoard(); dirty=false; }
   clearSelection();
@@ -3315,7 +3882,7 @@ function init(){
   resetHistory();
   setupInstall();
   setTimeout(zoomFit,40);
-  offerDraft();
+  offerDraft(resume==="draft");
 }
 init();
 
@@ -3380,19 +3947,19 @@ function openMultiPrint(){
   const ids=store.order.filter(function(id){return store.boards[id];});
   const curUnsaved = !store.boards[board.id] || dirty;
   let rows='<label style="display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;cursor:pointer;font-weight:600;font-size:13px">'+
-    '<input type="checkbox" data-cur="1" checked style="accent-color:var(--accent);width:16px;height:16px"> '+esc(board.name||"Trenutna ploča")+' <span style="color:var(--muted);font-weight:500">(trenutna · '+board.cols+'×'+board.rows+')</span></label>';
+    '<input type="checkbox" data-cur="1" checked style="accent-color:var(--accent);width:16px;height:16px"> '+esc(board.name||T("Trenutna ploča"))+T(' <span style="color:var(--muted);font-weight:500">(trenutna · ')+board.cols+'×'+board.rows+')</span></label>';
   ids.forEach(function(id){
     if(id===board.id && !curUnsaved) return;
     const b=store.boards[id];
     rows+='<label style="display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;cursor:pointer;font-weight:600;font-size:13px">'+
-      '<input type="checkbox" data-id="'+id+'" checked style="accent-color:var(--accent);width:16px;height:16px"> '+esc(b.name||"Ploča")+' <span style="color:var(--muted);font-weight:500">'+b.cols+'×'+b.rows+'</span></label>';
+      '<input type="checkbox" data-id="'+id+'" checked style="accent-color:var(--accent);width:16px;height:16px"> '+esc(b.name||T("Ploča"))+' <span style="color:var(--muted);font-weight:500">'+b.cols+'×'+b.rows+'</span></label>';
   });
   const overlay=document.createElement("div"); overlay.className="overlay open";
-  overlay.innerHTML='<div class="modal" style="max-width:440px"><h3>Ispis više ploča u jedan PDF</h3>'+
-    '<p>Odaberi ploče — svaka ide na zasebnu stranicu. U dijalogu ispisa odaberi odredište <b>Spremi kao PDF</b>.</p>'+
+  overlay.innerHTML=T('<div class="modal" style="max-width:440px"><h3>Ispis više ploča u jedan PDF</h3>')+
+    T('<p>Odaberi ploče — svaka ide na zasebnu stranicu. U dijalogu ispisa odaberi odredište <b>Spremi kao PDF</b>.</p>')+
     '<div style="max-height:46vh;overflow:auto;margin-bottom:18px">'+rows+'</div>'+
-    '<div style="display:flex;gap:8px;margin-bottom:14px"><button class="btn sm" data-x="all" style="flex:1;justify-content:center">Označi sve</button><button class="btn sm" data-x="none" style="flex:1;justify-content:center">Odznači sve</button></div>'+
-    '<div class="mactions"><button class="btn" data-x="cancel">Odustani</button><button class="btn primary" data-x="print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v6H8z" stroke-linejoin="round"/></svg>Ispiši (PDF)</button></div></div>';
+    T('<div style="display:flex;gap:8px;margin-bottom:14px"><button class="btn sm" data-x="all" style="flex:1;justify-content:center">Označi sve</button><button class="btn sm" data-x="none" style="flex:1;justify-content:center">Odznači sve</button></div>')+
+    T('<div class="mactions"><button class="btn" data-x="cancel">Odustani</button><button class="btn primary" data-x="print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v6H8z" stroke-linejoin="round"/></svg>Ispiši (PDF)</button></div></div>');
   document.body.appendChild(overlay);
   overlay.addEventListener("click",function(e){
     const x=e.target.dataset?e.target.dataset.x:null;
@@ -3407,7 +3974,7 @@ function openMultiPrint(){
         else if(cb.dataset.id && store.boards[cb.dataset.id]) chosen.push(store.boards[cb.dataset.id]);
       });
       overlay.remove();
-      if(!chosen.length){ toast("Odaberi barem jednu ploču.","err"); return; }
+      if(!chosen.length){ toast(T("Odaberi barem jednu ploču."),"err"); return; }
       doMultiPrint(chosen);
     }
   });
@@ -3430,7 +3997,7 @@ function doMultiPrint(boards){
   let done=false;
   const cleanup=function(){ if(done) return; done=true; document.body.classList.remove("multi-print"); mp.innerHTML=""; setPageSizeRule(board.pageFmt); window.removeEventListener("afterprint",cleanup); };
   window.addEventListener("afterprint",cleanup);
-  toast("Pripremam "+boards.length+" "+(boards.length===1?"ploču":"ploče")+" za PDF…");
+  toast(T("Pripremam ")+boards.length+" "+(boards.length===1?T("ploču"):T("ploče"))+T(" za PDF…"));
   setTimeout(function(){ window.print(); setTimeout(cleanup,1200); }, 120);
 }
 </script>

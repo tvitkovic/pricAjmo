@@ -16,20 +16,41 @@ if "%GH_TOKEN%"=="" (
   set /p GH_TOKEN=GitHub token: 
 )
 echo.
-echo [1/3] Povecavam broj verzije...
+echo [1/4] Povecavam broj verzije...
 call npm version patch --no-git-tag-version
+if errorlevel 1 goto greska
 echo.
-echo [2/3] Gradim i objavljujem na GitHub Releases...
-call npm run publish:win
+echo [2/4] Gradim instalaciju...
+call npm run dist:win -- --publish never
+if errorlevel 1 goto greska
 echo.
-echo [3/3] Spremam promjenu na GitHub (git)...
+echo [3/4] Spremam promjenu na GitHub (git)...
 git add -A
 git commit -m "Objava nove verzije"
 git push
+if errorlevel 1 goto greska
+echo.
+echo [4/4] Objavljujem na GitHub Releases...
+node objava.js
+if errorlevel 1 goto greska_objava
 echo.
 echo ================================================
-echo Gotovo! Ako iznad nema crvenih gresaka, nova
-echo verzija je objavljena. Korisnici ce je dobiti
+echo Gotovo! Nova verzija je objavljena. Korisnici ce je dobiti
 echo automatski kad sljedeci put otvore pricAjmo.
 echo ================================================
 pause
+exit /b 0
+
+:greska
+echo.
+echo NIJE OBJAVLJENO. Korak iznad nije uspio, korisnici
+echo i dalje imaju prethodnu verziju.
+pause
+exit /b 1
+
+:greska_objava
+echo.
+echo Slanje nije dovrseno. Pokreni 5-Dovrsi-objavu.bat,
+echo on salje samo ono sto nedostaje.
+pause
+exit /b 1

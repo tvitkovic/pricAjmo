@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-// Jedina veza stranice s aplikacijom: „zapiši spremljeno na disk odmah”.
+// Veza stranice s aplikacijom: „zapiši spremljeno na disk odmah” i jezik izbornika.
 contextBridge.exposeInMainWorld('pricajmo', {
-  flush: () => ipcRenderer.send('flush-storage')
+  flush: () => ipcRenderer.send('flush-storage'),
+  setLang: (l) => ipcRenderer.send('ui-lang', l)
 });
