@@ -214,32 +214,6 @@
   .page-title.hidden{display:none}
   .grid{display:grid;gap:var(--gap,10px)}
   .cell{border:var(--cell-bw,2px) solid var(--cell-bc,#d7dde6);border-radius:var(--cell-r,10px);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;transition:box-shadow .1s,border-color .1s;cursor:pointer;min-height:0}
-  .linkbadge{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:6px;background:rgba(45,109,170,.92);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.25);z-index:2;cursor:pointer;transition:transform .1s}
-  body:not(.use-mode) .linkbadge:hover{transform:scale(1.15);background:rgba(45,109,170,1)}
-  .linkbadge svg{width:13px;height:13px}
-  /* Komunikacijski (use) način */
-  #useBar{display:none;align-items:center;gap:12px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:nowrap}
-  body.use-mode #useBar{display:flex}
-  body.use-mode .side{display:none}
-  body.use-mode .canvas-toolbar{display:none}
-  body.use-mode .edit-only{display:none !important}
-  body.use-mode .cdel{display:none !important}
-  body.use-mode .cplus{display:none !important}
-  body.use-mode .cell{cursor:pointer}
-  .ub-nav{display:flex;align-items:center;gap:6px;flex-shrink:0}
-  .ub-nav button,.ub-actions button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;cursor:pointer;font:inherit;font-size:13px;color:var(--ink)}
-  .ub-nav button:disabled{opacity:.4;cursor:default}
-  .ub-nav button:hover:not(:disabled),.ub-actions button:hover{background:var(--panel)}
-  .ub-name{font-weight:700;font-size:14px;margin-left:4px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
-  .ub-sent{flex:1;display:flex;align-items:center;gap:8px;overflow-x:auto;min-height:54px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
-  .ub-empty{color:var(--muted);font-size:13px;white-space:nowrap}
-  .sent-item{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 6px;min-width:52px}
-  .sent-item .si-img{width:34px;height:34px;display:flex;align-items:center;justify-content:center}
-  .sent-item .si-img img,.sent-item .si-img svg{max-width:100%;max-height:100%;object-fit:contain}
-  .sent-item .si-lab{font-size:11px;font-weight:600;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .ub-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-  .ub-actions .primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  .ub-actions .primary:hover{background:var(--accent-d)}
   .cell.lbl-top{flex-direction:column-reverse}
   .cell:hover{border-color:var(--accent)}
   .cell.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);z-index:2}
@@ -334,7 +308,7 @@
   .pp-wrap .page{margin:0 auto}
   .pp-wrap .cell.empty-cell{border-style:solid;background:#fff}
   .pp-wrap .cell.sel{outline:none;box-shadow:none}
-  .pp-wrap .cplus,.pp-wrap .cdel,.pp-wrap .linkbadge{display:none !important}
+  .pp-wrap .cplus,.pp-wrap .cdel{display:none !important}
   .pp-foot{display:flex;align-items:center;gap:12px;padding:13px 18px;background:#fff;border-top:1px solid var(--line);flex-shrink:0}
   .pp-note{flex:1;font-size:11.5px;color:var(--muted);line-height:1.4}
   .don-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;background:var(--panel-2)}
@@ -372,7 +346,7 @@
     .print-page{min-height:0 !important}
     .cell{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .cimg,.clab,.page-title,.page{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .cdel,.cell-preview,.linkbadge,.cplus{display:none !important}
+    .cdel,.cell-preview,.cplus{display:none !important}
     .cell.empty-cell{border-style:solid !important;background:#fff}
     .cell.empty-cell.tinted{background:inherit}
     .cell.sel{outline:none !important;box-shadow:none !important}
@@ -417,7 +391,6 @@
       <button class="btn ghost sm" id="btnFeedback" title="Pošalji povratne informacije">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <button class="btn" id="btnMode" title="Prebaci između uređivanja i komunikacije"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9z" stroke-linejoin="round"/></svg><span id="btnModeLabel">Komunikacija</span></button>
       <button class="btn" id="btnInstall" style="display:none" title="Instaliraj aplikaciju na uređaj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M8 11l4 4 4-4M5 21h14" stroke-linecap="round" stroke-linejoin="round"/></svg>Instaliraj</button>
       <button class="btn edit-only" id="btnTemplatesTop" title="Predlošci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="blab">Predlošci</span></button>
       <button class="btn edit-only" id="btnNew" title="Nova ploča"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg><span class="blab">Nova</span></button>
@@ -502,18 +475,6 @@
     </aside>
 
     <main class="center">
-      <div id="useBar" class="no-print">
-        <div class="ub-nav">
-          <button id="ubBack" title="Natrag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <button id="ubHome" title="Početna ploča"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7M6 10v9h12v-9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <span class="ub-name" id="ubName"></span>
-        </div>
-        <div class="ub-sent" id="ubSent"></div>
-        <div class="ub-actions">
-          <button id="ubBackspace" title="Obriši zadnje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11v12H9l-6-6z" stroke-linejoin="round"/><path d="M16 10l-4 4M12 10l4 4" stroke-linecap="round"/></svg>Obriši zadnje</button>
-          <button id="ubClear" title="Očisti poruku">Očisti</button>
-        </div>
-      </div>
       <div class="canvas-toolbar no-print">
         <div class="ct-group">
           <button class="btn sm" id="btnLayout" title="Papir, dimenzije i broj polja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>Raspored i dimenzije</button>
@@ -573,10 +534,6 @@
           <div class="field">
             <label>Kategorija (Fitzgeraldov ključ)</label>
             <select id="cellCat"></select>
-          </div>
-          <div class="field">
-            <label>Poveži s pločom <span style="color:var(--muted);font-weight:400">(otvara se u načinu Komunikacija)</span></label>
-            <select id="cellLink"></select>
           </div>
           <div class="field">
             <label>Veličina slova ovog polja</label>
@@ -808,7 +765,7 @@
 const EN = {
  "komunikacijske ploče i piktogrami": "communication boards and pictograms",
  "Nije spremljeno": "Not saved",
- "Komunikacija": "Communicate",
+ "Ploča je puna. Povuci sličicu na polje koje želiš zamijeniti.": "Board full. Drag a picture onto the cell you want to replace.",
  "Instaliraj": "Install",
  "Predlošci": "Templates",
  "Nova": "New",
@@ -867,8 +824,6 @@ const EN = {
  "natpis, sličicu i boju pozadine.": "label, picture and background colour.",
  "Natpis": "Label",
  "Kategorija (Fitzgeraldov ključ)": "Category (Fitzgerald Key)",
- "Poveži s pločom": "Link to a board",
- "(otvara se u načinu Komunikacija)": "(opens in Communicate mode)",
  "Veličina slova ovog polja": "Text size in this cell",
  "Boja pozadine": "Background colour",
  "Prilagođena boja": "Custom colour",
@@ -957,15 +912,12 @@ const EN = {
  "O aplikaciji i piktogramima": "About the app and pictograms",
  "Počasti autora kavom (donacija)": "Buy the author a coffee (donation)",
  "Pošalji povratne informacije": "Send feedback",
- "Prebaci između uređivanja i komunikacije": "Switch between editing and communicating",
  "Instaliraj aplikaciju na uređaj": "Install the app on this device",
  "Izbriši trenutnu ploču": "Delete the current board",
  "Spremi (Ctrl+S) — klik za više mogućnosti": "Save (Ctrl+S) — click for more options",
  "Izvoz i ispis": "Export and print",
  "Traži riječ ili kategoriju (npr. pored, prijedlozi)…": "Search a word or category (e.g. next to, verbs)…",
  "Natrag": "Back",
- "Početna ploča": "Home board",
- "Očisti poruku": "Clear the message",
  "Papir, dimenzije i broj polja": "Paper, size and number of cells",
  "Poništi (Ctrl+Z)": "Undo (Ctrl+Z)",
  "Ponovi (Ctrl+Shift+Z)": "Redo (Ctrl+Shift+Z)",
@@ -1016,16 +968,9 @@ const EN = {
  "Piktogrami: Sergio Palao / ARASAAC (arasaac.org), CC BY-NC-SA, © Vlada Aragonije": "Pictograms: Sergio Palao / ARASAAC (arasaac.org), CC BY-NC-SA, © Government of Aragon",
  "Isprazni polje": "Clear cell",
  "Vodi na drugu ploču": "Leads to another board",
- "Uđi u način Komunikacija?": "Enter Communicate mode?",
- "Trenutnu ploču treba spremiti prije ulaska. Spremiti sada?": "The current board has to be saved first. Save it now?",
  "Spremi i nastavi": "Save and continue",
  "Uređivanje": "Edit",
- "Natrag na uređivanje": "Back to editing",
- "Prebaci u način Komunikacija (pregled i navigacija)": "Switch to Communicate mode (view and navigate)",
- "Povezana ploča nije pronađena.": "The linked board was not found.",
- "Dodirni polja za slaganje poruke…": "Tap cells to build a message…",
  "bez sličice": "no picture",
- "(bez poveznice)": "(no link)",
  "Namjesti sličicu u kvadratu": "Position the picture in the square",
  "Povuci sličicu mišem da je pomakneš. Kotačić miša ili klizač je povećava/smanjuje.": "Drag the picture to move it. The mouse wheel or the slider makes it larger or smaller.",
  "Zeleni okvir = kvadrat sličice u polju — sličica ne može izaći preko njega.": "Green frame = the picture area in the cell — the picture cannot go outside it.",
@@ -1303,7 +1248,7 @@ function setLang(l){
   if(l===LANG || (l!=="hr" && l!=="en")) return;
   try{
     commitNow();
-    if(dirty && !useMode){ draftReady=true; writeDraft(); sessionStorage.setItem("aac_resume","draft"); }
+    if(dirty){ draftReady=true; writeDraft(); sessionStorage.setItem("aac_resume","draft"); }
     else if(board) sessionStorage.setItem("aac_resume",board.id);
     localStorage.setItem("aac_ui_lang",l);
   }catch(e){ return; }
@@ -1678,8 +1623,6 @@ function persist(){ storeVer++;
   catch(e){ toast(T("Spremanje nije uspjelo — moguće je da je prostor preglednika pun."),"err"); return false; }
 }
 let dirty=false;
-/* Komunikacijski (use) način rada */
-let useMode=false, editBackup=null, navStack=[], sentence=[];
 function markDirty(){ dirty=true; updateSaveState(); scheduleCommit(); }
 /* Nespremljeni rad čuva se sam u skici; nakon naglog gašenja nudi se „Nastavi gdje si stao”. */
 const DRAFT_KEY="aac_draft_v1";
@@ -1687,7 +1630,7 @@ let draftReady=false, _dt=null;
 function flushDisk(){ try{ if(window.pricajmo) window.pricajmo.flush(); }catch(e){} }
 function writeDraft(){
   clearTimeout(_dt); _dt=null;
-  if(!draftReady || !dirty || !board || useMode) return;
+  if(!draftReady || !dirty || !board) return;
   try{ localStorage.setItem(DRAFT_KEY, JSON.stringify({at:Date.now(), board:board})); flushDisk(); }catch(e){}
 }
 function clearDraft(){ clearTimeout(_dt); _dt=null; if(localStorage.getItem(DRAFT_KEY)!==null){ localStorage.removeItem(DRAFT_KEY); flushDisk(); } }
@@ -1898,22 +1841,21 @@ function renderBoard(){
     else { inner+='<div class="cimg"></div>'; }
     if(board.labelPos!=="none"){ inner+='<div class="clab">'+esc(c.label)+'</div>'; }
     if(hasContent){ inner+=T('<button class="cdel" title="Isprazni polje" data-del="')+i+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg></button>'; }
-    if(c.link){ inner+=T('<span class="linkbadge" title="Vodi na drugu ploču"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-linejoin="round"/></svg></span>'); }
     cell.innerHTML=inner;
     grid.appendChild(cell);
   });
   bindCellEvents();
   updateCredit();
+  if(selIdx!=null && board.cells[selIdx]) syncPreviewStyle(board.cells[selIdx]);
   syncLayoutUI(document.activeElement===$("#cellWNum")?"w":document.activeElement===$("#cellHNum")?"h":null);
 }
 
 function bindCellEvents(){
   $$(".cell",$("#grid")).forEach(function(cell){
     const i=+cell.dataset.i;
-    if(useMode){ cell.addEventListener("click",function(){ useCellTap(i); }); return; }
-    cell.addEventListener("click",function(e){ if(e.target.closest("[data-del]")) return; if(e.target.closest(".linkbadge")){ e.stopPropagation(); jumpToLink(i); return; } const mode=(e.ctrlKey||e.metaKey)?"toggle":(e.shiftKey?"range":null); selectCell(i,mode); });
+    cell.addEventListener("click",function(e){ if(e.target.closest("[data-del]")) return; const mode=(e.ctrlKey||e.metaKey)?"toggle":(e.shiftKey?"range":null); selectCell(i,mode); });
     cell.addEventListener("dblclick",function(e){
-      if(e.target.closest("[data-del]")||e.target.closest(".linkbadge")) return;
+      if(e.target.closest("[data-del]")) return;
       const c=board.cells[i];
       if(c && c.imgData){ e.preventDefault(); e.stopPropagation(); openImagePositioner(i); }
     });
@@ -1925,77 +1867,9 @@ function bindCellEvents(){
       const from=e.dataTransfer.getData("text/cell"); const pic=e.dataTransfer.getData("text/picto");
       if(from!==""){ swapCells(+from,i); } else if(pic!==""){ try{ const pd=JSON.parse(pic); placePictoData(pd,i); selectCell(i); if(pd.imgType==="url") embedArasaac(pd.imgData); }catch(_){} } });
   });
-  if(!useMode){ $$("[data-del]",$("#grid")).forEach(function(b){ b.addEventListener("click",function(e){ e.stopPropagation(); clearCell(+b.dataset.del); }); }); }
+  $$("[data-del]",$("#grid")).forEach(function(b){ b.addEventListener("click",function(e){ e.stopPropagation(); clearCell(+b.dataset.del); }); });
 }
 
-/* ============================================================
-   KOMUNIKACIJSKI NAČIN (use mode): navigacija + rečenična traka
-   ============================================================ */
-function setMode(on){
-  if(on===useMode) return;
-  if(on){
-    const start=function(){
-      if(!store.boards[board.id]) saveBoard(true);
-      editBackup=board;
-      useMode=true; document.body.classList.add("use-mode");
-      navStack=[board.id]; sentence=[];
-      clearSelection();
-      board=JSON.parse(JSON.stringify(store.boards[board.id]));
-      $("#boardName").readOnly=true;
-      updateModeBtn(); renderBoard(); renderUseBar();
-    };
-    if(dirty){ confirmDlg(T("Uđi u način Komunikacija?"),T("Trenutnu ploču treba spremiti prije ulaska. Spremiti sada?"),T("Spremi i nastavi"),false).then(function(ok){ if(!ok) return; saveBoard(true); start(); }); }
-    else start();
-  } else {
-    useMode=false; document.body.classList.remove("use-mode");
-    board=editBackup||board; editBackup=null; navStack=[]; sentence=[];
-    $("#boardName").readOnly=false;
-    clearSelection(); updateModeBtn(); renderBoard(); renderCellProps();
-  }
-}
-function updateModeBtn(){
-  const lab=$("#btnModeLabel"); const b=$("#btnMode");
-  if(!lab||!b) return;
-  if(useMode){ lab.textContent=T("Uređivanje"); b.classList.add("primary"); b.title=T("Natrag na uređivanje"); }
-  else { lab.textContent=T("Komunikacija"); b.classList.remove("primary"); b.title=T("Prebaci u način Komunikacija (pregled i navigacija)"); }
-}
-function loadNav(){
-  const id=navStack[navStack.length-1];
-  if(!store.boards[id]) return;
-  board=JSON.parse(JSON.stringify(store.boards[id]));
-  renderBoard(); renderUseBar();
-}
-function navTo(id){
-  if(!store.boards[id]){ toast(T("Povezana ploča nije pronađena."),"err"); return; }
-  navStack.push(id); loadNav();
-}
-function navBack(){ if(navStack.length>1){ navStack.pop(); loadNav(); } }
-function navHome(){ if(navStack.length>1){ navStack=[navStack[0]]; loadNav(); } }
-function useCellTap(i){
-  const c=board.cells[i]; if(!c) return;
-  if(c.link){ if(store.boards[c.link]) navTo(c.link); else toast(T("Povezana ploča nije pronađena."),"err"); return; }
-  if(c.imgData||c.label) addToSentence(c);
-}
-function jumpToLink(i){
-  const c=board.cells[i]; if(!c||!c.link) return;
-  if(store.boards[c.link]) openBoard(c.link);
-  else toast(T("Povezana ploča nije pronađena."),"err");
-}
-function addToSentence(c){ sentence.push({ label:c.label||"", imgType:c.imgType, imgData:c.imgData }); renderUseBar(); }
-function sentBackspace(){ sentence.pop(); renderUseBar(); }
-function sentClear(){ sentence=[]; renderUseBar(); }
-function renderUseBar(){
-  const nm=$("#ubName"); if(nm) nm.textContent=board.name||"";
-  const back=$("#ubBack"), home=$("#ubHome");
-  if(back) back.disabled=navStack.length<=1;
-  if(home) home.disabled=navStack.length<=1;
-  const wrap=$("#ubSent"); if(!wrap) return;
-  if(!sentence.length){ wrap.innerHTML=T('<span class="ub-empty">Dodirni polja za slaganje poruke…</span>'); return; }
-  wrap.innerHTML=sentence.map(function(s){
-    const img=s.imgData?('<div class="si-img">'+(s.imgType==="svg"?s.imgData:'<img src="'+s.imgData+'" alt="">')+'</div>'):'';
-    return '<div class="sent-item">'+img+'<div class="si-lab">'+esc(s.label||"")+'</div></div>';
-  }).join("");
-}
 function swapCells(a,b){ if(a===b) return; const t=board.cells[a]; board.cells[a]=board.cells[b]; board.cells[b]=t;
   if(selIdx===a) selIdx=b; else if(selIdx===b) selIdx=a; markDirty(); renderBoard(); renderCellProps(); }
 
@@ -2027,12 +1901,11 @@ function renderCellProps(){
   if(!has) return;
   const c=board.cells[selIdx];
   const bg=c.color||(c.cat&&fitz[c.cat]?fitz[c.cat].color:"#fff");
-  $("#cellPreview").style.setProperty("--prev-bg",bg);
+  syncPreviewStyle(c);
   $("#cpImg").innerHTML=c.imgData?imgMarkup(c):T('<span class="cpempty">bez sličice</span>');
   $("#cpLab").textContent=c.label||"—";
   $("#cellLabel").value=c.label||"";
   $("#cellCat").value=c.cat||"";
-  fillCellLinkOptions(c);
   const effLab = c.labSize || board.labSize;
   $("#cellLabSize").value = effLab;
   $("#cellLabSizeNum").value = effLab;
@@ -2041,14 +1914,18 @@ function renderCellProps(){
   renderCellColors(c);
   $("#cellColorCustom").value=toHex(bg);
 }
-function fillCellLinkOptions(c){
-  const sel=$("#cellLink"); if(!sel) return;
-  let html=T('<option value="">(bez poveznice)</option>');
-  store.order.filter(function(id){return store.boards[id] && id!==board.id;}).forEach(function(id){
-    html+='<option value="'+id+'">'+esc(store.boards[id].name||T("Ploča"))+'</option>';
-  });
-  sel.innerHTML=html;
-  sel.value=c.link||"";
+function syncPreviewStyle(c){
+  const box=$("#cellPreview"), lab=$("#cpLab");
+  const color=c.color || (fitz[c.cat] && fitz[c.cat].color);
+  const frame=board.borderMode==="frame" && color;
+  box.style.background=frame?"#fff":color||"#fff";
+  box.style.borderColor=frame?color:(board.borderMode==="category" && color?darken(color,0.4):"#d7dde6");
+  box.style.borderWidth=(frame?Math.max(4,board.borderW):board.borderW)+"px";
+  box.style.display="flex";
+  box.style.flexDirection=board.labelPos==="top"?"column-reverse":"column";
+  lab.style.display=board.labelPos==="none"?"none":"block";
+  lab.style.overflowWrap="anywhere";
+  lab.style.fontSize=(c.labSize||board.labSize)+"px";
 }
 function applyToSelection(fn){ selSet.forEach(function(i){ if(board.cells[i]) fn(board.cells[i],i); }); markDirty(); renderBoard(); }
 function renderMultiColors(){
@@ -2139,8 +2016,8 @@ function placePictoData(data,idx){
 function targetCell(){
   if(selIdx!=null && !(board.cells[selIdx].imgData)) return selIdx;
   for(let i=0;i<board.cells.length;i++){ if(!board.cells[i].imgData && !board.cells[i].label) return i; }
-  if(selIdx!=null) return selIdx;
-  return 0;
+  const labelled=board.cells.findIndex(c=>!c.imgData); if(labelled>=0) return labelled;
+  toast(T("Ploča je puna. Povuci sličicu na polje koje želiš zamijeniti.")); return -1;
 }
 
 /* ============================================================
@@ -2210,7 +2087,7 @@ function pictoCard(opts){
 }
 
 function placeFromLibrary(data){
-  const t=targetCell();
+  const t=targetCell(); if(t<0) return;
   placePictoData(data,t);
   selIdx=t; selectCell(t);
   toast(T("Dodano: ")+(data.label||T("piktogram")),"ok");
@@ -2569,7 +2446,7 @@ const doSearch = debounce(function(q, extra){
 function blobToDataURL(blob){ return new Promise(function(res,rej){ const fr=new FileReader(); fr.onload=function(){res(fr.result);}; fr.onerror=rej; fr.readAsDataURL(blob); }); }
 
 function addArasaacToBoard(opts){
-  const t=targetCell();
+  const t=targetCell(); if(t<0) return;
   placePictoData({ label:opts.label, cat:null, imgType:"url", src:"arasaac", imgData:ARASAAC_IMG(opts.id) }, t);
   selIdx=t; selectCell(t);
   toast(T("Dodano: ")+opts.label,"ok");
@@ -2817,7 +2694,7 @@ function openPrintPreview(){
   wrap.innerHTML="";
   const clone=$("#page").cloneNode(true);
   clone.style.transform="none";
-  $$(".cdel,.linkbadge,.cplus",clone).forEach(function(el){ el.style.display="none"; });
+  $$(".cdel,.cplus",clone).forEach(function(el){ el.style.display="none"; });
   // klon ne smije nositi iste ID-jeve kao prava stranica
   clone.removeAttribute("id"); $$("[id]",clone).forEach(function(el){ el.removeAttribute("id"); });
   wrap.appendChild(clone);
@@ -3368,6 +3245,7 @@ function applyTemplate(t){
 function scheduleBoard(kind, steps){
   steps=Math.max(2,Math.min(10,steps||4));
   const b=newBoard();
+  if(b.pageFmt==="a4p") b.pageFmt="a4l"; else if(b.pageFmt==="letterp") b.pageFmt="letterl";
   if(kind==="prvozatim"){
     b.name=T("Prvo – Zatim"); b.cols=2; b.rows=1; b.cellW=215; b.cellH=215; b.gap=16; b.labelPos="top"; b.labSize=22; b.borderW=3; b.imgFill=78;
     b.cells=makeCells(2); b.cells[0].label=T("PRVO"); b.cells[1].label=T("ZATIM");
@@ -3377,6 +3255,7 @@ function scheduleBoard(kind, steps){
   } else {
     b.name=T("Raspored"); b.cols=steps; b.rows=2; b.cellW=140; b.cellH=140; b.gap=10; b.labelPos="bottom"; b.labSize=15;
     b.cells=makeCells(steps*2);
+    b.borderMode="neutral";
     for(let i=0;i<steps;i++) b.cells[i].color="#CDE9C4";          // gornji red — zadaci (zeleno)
     for(let i=steps;i<steps*2;i++) b.cells[i].color="#F5B8B1";    // donji red — gotovo (crveno)
   }
@@ -3698,12 +3577,6 @@ function wireEvents(){
 
   // info
   $("#btnInfo").onclick=function(){ $("#infoOverlay").classList.add("open"); };
-  $("#btnMode").onclick=function(){ setMode(!useMode); };
-  $("#ubBack").onclick=navBack;
-  $("#ubHome").onclick=navHome;
-  $("#ubBackspace").onclick=sentBackspace;
-  $("#ubClear").onclick=sentClear;
-  updateModeBtn();
   $("#btnFeedback").onclick=openFeedback;
   $("#btnCoffee").onclick=openDonation;
   $("#infoFeedback").onclick=function(){ $("#infoOverlay").classList.remove("open"); openFeedback(); };
@@ -3809,9 +3682,8 @@ function wireEvents(){
   $("#pageFmt").addEventListener("change",function(e){ board.pageFmt=e.target.value; if(!isFixedPageFmt(board.pageFmt)) board.fillPage=false; afterLayoutChange(); });
   $("#showTitle").addEventListener("change",function(e){ board.showTitle=e.target.checked; markDirty(); renderBoard(); captureDefaults(); });
   // cell props
-  $("#cellLabel").addEventListener("input",function(e){ if(selIdx==null) return; const c=board.cells[selIdx]; c.label=e.target.value; $("#cpLab").textContent=e.target.value||"—"; if(maybeAutoCat(c)){ $("#cellCat").value=c.cat||""; const bg=c.color||(c.cat&&fitz[c.cat]?fitz[c.cat].color:"#fff"); $("#cellPreview").style.setProperty("--prev-bg",bg); $("#cellColorCustom").value=toHex(bg); } markDirty(); renderBoard(); });
+  $("#cellLabel").addEventListener("input",function(e){ if(selIdx==null) return; const c=board.cells[selIdx]; c.label=e.target.value; $("#cpLab").textContent=e.target.value||"—"; if(maybeAutoCat(c)){ $("#cellCat").value=c.cat||""; const bg=c.color||(c.cat&&fitz[c.cat]?fitz[c.cat].color:"#fff"); syncPreviewStyle(c); $("#cellColorCustom").value=toHex(bg); } markDirty(); renderBoard(); });
   $("#cellCat").addEventListener("change",function(e){ if(selIdx==null) return; const c=board.cells[selIdx]; c.cat=e.target.value||null; if(c.cat&&fitz[c.cat]) c.color=fitz[c.cat].color; markDirty(); renderBoard(); renderCellProps(); });
-  $("#cellLink").addEventListener("change",function(e){ if(selIdx==null) return; board.cells[selIdx].link=e.target.value||null; markDirty(); renderBoard(); });
   const applyCellLab=function(v){
     if(selIdx==null) return;
     v=Math.round(+v); if(isNaN(v)) return;
@@ -3841,11 +3713,6 @@ function wireEvents(){
     const tag=(document.activeElement&&document.activeElement.tagName)||"";
     const inField=/INPUT|TEXTAREA|SELECT/.test(tag);
     if(e.key==="Escape" && $("#ppOverlay").classList.contains("open")){ closePrintPreview(); return; }
-    if(useMode){
-      if(e.key==="Escape"){ setMode(false); }
-      else if(e.key==="Backspace" && !inField){ e.preventDefault(); sentBackspace(); }
-      return;
-    }
     if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z" && !inField){ e.preventDefault(); if(e.shiftKey) doRedo(); else doUndo(); return; }
     if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="y" && !inField){ e.preventDefault(); doRedo(); return; }
     if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="s"){ e.preventDefault();
